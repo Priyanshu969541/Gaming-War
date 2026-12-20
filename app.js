@@ -291,3 +291,7 @@ function loadTransactions(uid) {
       });
     }, () => {});
 }
+function toggleDrawer() {
+  document.getElementById("side-drawer").classList.toggle("open");
+  document.getElementById("drawer-overlay").classList.toggle("open");
+}
