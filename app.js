@@ -151,18 +151,23 @@ function loadTournaments() {
       return;
     }
 
-    snapshot.forEach((doc) => {
+        snapshot.forEach((doc) => {
       const t = doc.data();
+      const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+      const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+      const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+
       list.innerHTML +=
         '<div class="tournament-card">' +
           '<div>' +
-            '<h4>' + t.title + '</h4>' +
-            '<p class="muted">' + t.game + ' · Fee: ₹' + t.fee + ' · Prize: ₹' + t.prize + '</p>' +
+            '<h4>' + (t.title || "Tournament") + '</h4>' +
+            '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + '</p>' +
             '<p class="muted">⏰ ' + (t.time || "Soon") + '</p>' +
           '</div>' +
-          '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + t.title.replace(/'/g, "\\'") + '\', ' + t.fee + ')">Join</button>' +
+          '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>' +
         '</div>';
     });
+    
   });
 }
 
