@@ -3,32 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gaming War - Tournament App</title>
+  <title>Gaming War - Play · Compete · Win</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- Razorpay Checkout Script -->
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
 
-  <!-- Top Header -->
-  <header class="topbar">
-    <h1 class="logo">🎮 GAMING WAR</h1>
-    <div class="wallet-chip" onclick="showSection('wallet')">
-      💰 ₹<span id="header-balance">0</span>
+  <!-- Side Drawer / Profile Menu (Right Screenshot Style) -->
+  <div id="drawer-overlay" class="drawer-overlay" onclick="toggleDrawer()"></div>
+  <aside id="side-drawer" class="side-drawer">
+    <div class="drawer-header">
+      <div class="drawer-user">
+        <div class="avatar-ring">👑</div>
+        <div>
+          <h3><span id="drawer-name">Priyanshu</span> <span class="verified">✔</span></h3>
+          <p class="drawer-id">ID: GW<span id="drawer-uid">123456</span></p>
+          <span class="level-badge">⭐ Level 5</span>
+          <div class="xp-bar"><div class="xp-fill" style="width:60%;"></div></div>
+          <small class="xp-text">60 / 100 XP</small>
+        </div>
+      </div>
+      <button class="close-drawer" onclick="toggleDrawer()">✕</button>
     </div>
-  </header>
 
-  <!-- Main Content -->
+    <div class="drawer-stats">
+      <div><strong>12</strong><span>Matches</span></div>
+      <div><strong>8</strong><span>Wins</span></div>
+      <div><strong>1.8K</strong><span>Followers</span></div>
+    </div>
+
+    <div class="drawer-menu">
+      <button onclick="showSection('profile'); toggleDrawer();">👤 My Profile <span>›</span></button>
+      <button onclick="showSection('wallet'); toggleDrawer();">💰 Wallet &amp; Coins <span>›</span></button>
+      <button onclick="alert('Abhi koi nayi notification nahi hai!')">🔔 Notifications <span class="notif-dot">3</span></button>
+      <button onclick="showSection('tournaments'); toggleDrawer();">🏆 Tournament History <span>›</span></button>
+      <button onclick="alert('Apna referral link doston ke saath share karein!')">🔗 Referral &amp; Earn <span>›</span></button>
+      <button onclick="alert('Settings jald hi aayengi!')">⚙️ Settings <span>›</span></button>
+      <button onclick="alert('Support: gamingwar.help@gmail.com')">🎧 Help &amp; Support <span>›</span></button>
+      <button onclick="alert('Gaming War v1.0 - Play Smart, Win Big!')">ℹ️ About Us <span>›</span></button>
+      <button class="logout-btn" onclick="logoutUser(); toggleDrawer();">🚪 Logout <span>›</span></button>
+    </div>
+
+    <div class="daily-login-card">
+      <div>
+        <h4>🎁 Daily Login</h4>
+        <p>Get 100 Coins Free!</p>
+      </div>
+      <button class="btn-gold" onclick="alert('100 Daily Bonus Coins Claimed!')">Claim Now ›</button>
+    </div>
+  </aside>
+
+  <!-- Main App Container -->
   <main class="container">
 
-    <!-- 1. Login / Signup Section (Full Screen Poster Theme) -->
+    <!-- 1. Login / Signup Section -->
     <section id="auth-section">
       <div class="login-box">
-        <h2 id="auth-title">WELCOME <span style="color:#c084fc;">BACK</span></h2>
+        <div class="crown-logo">👑</div>
+        <h2 class="brand-title">GAMING <span>WAR</span></h2>
+        <p class="tagline">Play • Compete • Win</p>
         <input type="text" id="auth-name" placeholder="Your Name (Signup ke liye)" style="display:none;" />
         <input type="email" id="auth-email" placeholder="✉️ Email Address" />
         <input type="password" id="auth-password" placeholder="🔒 Password" />
-        <button class="btn-primary" id="btn-auth-submit" onclick="handleAuth()">Login Now ⚡</button>
+        <button class="btn-purple-glow" id="btn-auth-submit" onclick="handleAuth()">Login Now ⚡</button>
         <p class="switch-text">
           <span id="auth-toggle-msg">Don't have an account?</span>
           <a href="#" onclick="toggleAuthMode(); return false;">Create Account</a>
@@ -36,36 +73,103 @@
       </div>
     </section>
 
-    <!-- 2. Home / Tournaments Section -->
+    <!-- 2. Home Section (Left Screenshot Style) -->
     <section id="home-section" class="section" style="display:none;">
-      <div class="hero card">
-        <h2>🔥 Live Tournaments</h2>
-        <p>BGMI, Free Fire aur Minecraft matches join karein aur jeetein!</p>
+
+      <!-- Hero Banner -->
+      <div class="hero-header">
+        <div class="hero-topbar">
+          <button class="icon-btn" onclick="toggleDrawer()">☰</button>
+          <button class="icon-btn bell-btn" onclick="alert('3 New Tournament Alerts!')">
+            🔔 <span class="badge-red">3</span>
+          </button>
+        </div>
+        <div class="hero-brand">
+          <div class="hero-crown">👑</div>
+          <h1>GAMING <span>WAR</span></h1>
+          <p>Play • Compete • Win</p>
+        </div>
       </div>
 
-      <div class="action-row">
-        <button class="btn-white" onclick="alert('Apna referral link doston ke saath share karein!')">Refer a Friend</button>
-        <button class="btn-green" onclick="showSection('wallet')">Cash Earned</button>
+      <!-- Welcome Back User Strip -->
+      <div class="welcome-strip" onclick="showSection('wallet')">
+        <div class="welcome-left">
+          <div class="mini-avatar">👑</div>
+          <div>
+            <small>Welcome Back!</small>
+            <h3><span id="home-user-name">Priyanshu</span> <span class="verified">✔</span></h3>
+            <div class="level-row">
+              <span>Level 5</span>
+              <div class="xp-bar mini"><div class="xp-fill" style="width:65%;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="coins-pill">
+          <span class="coin-icon">₹</span>
+          <strong id="header-balance">0</strong>
+          <span class="plus-sq">+</span>
+        </div>
       </div>
 
+      <!-- Big Tournament Banner -->
+      <div class="big-tournament-banner">
+        <div class="trophy-glow">🏆</div>
+        <div class="banner-text">
+          <h2>BIG <span>TOURNAMENT</span></h2>
+          <p>Win Upto <strong>₹1,00,000</strong></p>
+          <button class="btn-purple-glow small" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">Join Now ›</button>
+        </div>
+      </div>
+
+      <!-- Select Your Game (4 Horizontal Cards) -->
+      <div class="section-head">
+        <h3>🔥 Select Your Game</h3>
+        <a href="#" onclick="return false;">View All ›</a>
+      </div>
+      <div class="games-grid">
+        <div class="game-tile bgmi-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+          <div class="tile-overlay">BGMI</div>
+        </div>
+        <div class="game-tile ff-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+          <div class="tile-overlay">Free Fire</div>
+        </div>
+        <div class="game-tile mc-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+          <div class="tile-overlay">Minecraft</div>
+        </div>
+        <div class="game-tile coc-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+          <div class="tile-overlay">Clash of Clans</div>
+        </div>
+      </div>
+
+      <!-- Upcoming Tournaments -->
+      <div class="section-head" style="margin-top:18px;">
+        <h3>🏆 Upcoming Tournaments</h3>
+        <a href="#" onclick="return false;">View All ›</a>
+      </div>
       <div id="tournaments-list" class="list">
-        <p class="muted">Tournaments load ho rahe hain...</p>
+        <div class="tournament-card">
+          <div>
+            <h4>BGMI All Star Cup</h4>
+            <p class="muted">📅 21 Dec 2026 • 7:00 PM</p>
+            <p class="muted">👥 10K+ Players</p>
+          </div>
+          <button class="btn-gold">Register</button>
+        </div>
       </div>
+
     </section>
 
     <!-- 3. Wallet Section -->
     <section id="wallet-section" class="section card" style="display:none;">
-      <h2>💰 My Wallet</h2>
+      <h2>💰 Wallet &amp; Coins</h2>
       <div class="balance-box">
         <p class="muted">Available Balance</p>
         <h3>₹<span id="wallet-balance">0</span></h3>
       </div>
-
       <div class="add-money-box">
         <input type="number" id="add-amount" placeholder="Amount daalein (Min ₹10)" min="10" />
-        <button class="btn-primary" onclick="startWalletPayment()">+ Add Money</button>
+        <button class="btn-purple-glow" onclick="startWalletPayment()">+ Add Money</button>
       </div>
-
       <h4>Recent Transactions</h4>
       <div id="transaction-list" class="list">
         <p class="muted">Abhi koi transaction nahi hai.</p>
@@ -82,11 +186,13 @@
 
   </main>
 
-  <!-- Bottom Navigation (Admin button hata diya gaya hai) -->
+  <!-- 5-Tab Bottom Navigation Bar -->
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
-    <button onclick="showSection('home')">🏠 Home</button>
-    <button onclick="showSection('wallet')">💰 Wallet</button>
-    <button onclick="showSection('profile')">👤 Profile</button>
+    <button class="active" onclick="showSection('home')"><span>🏠</span>Home</button>
+    <button onclick="showSection('home')"><span>🏆</span>Tournament</button>
+    <button onclick="showSection('home')"><span>▶️</span>Play</button>
+    <button onclick="alert('Daily Rewards section jald hi aa raha hai!')"><span>🎁</span>Rewards</button>
+    <button onclick="toggleDrawer()"><span>👤</span>Profile</button>
   </nav>
 
   <!-- Firebase SDK (Compat v9) -->
