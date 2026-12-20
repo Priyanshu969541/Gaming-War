@@ -1,0 +1,273 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: #090612;
+  background-image: radial-gradient(circle at top center, #2d0b59 0%, #090612 60%);
+  color: #ffffff;
+  padding-bottom: 80px;
+  min-height: 100vh;
+}
+
+/* Top Header */
+.topbar {
+  background: rgba(15, 10, 28, 0.88);
+  backdrop-filter: blur(10px);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-size: 1.2rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.8px;
+  background: linear-gradient(90deg, #ffffff, #c084fc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wallet-chip {
+  background: rgba(147, 51, 234, 0.22);
+  border: 1px solid #a855f7;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+/* Main Container */
+.container {
+  padding: 16px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+/* 1. Login / Signup Full-Screen Poster Theme */
+#auth-section {
+  min-height: 82vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(rgba(9, 6, 18, 0.65), rgba(9, 6, 18, 0.88)), url('login-bg.png') center/cover no-repeat;
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.login-box {
+  width: 100%;
+  background: rgba(14, 10, 24, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #9333ea;
+  box-shadow: 0 0 26px rgba(147, 51, 234, 0.38);
+  border-radius: 20px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.login-box h2 {
+  font-size: 1.6rem;
+  font-weight: 900;
+  margin-bottom: 18px;
+  letter-spacing: 0.8px;
+}
+
+.switch-text {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+}
+
+.switch-text a {
+  color: #c084fc;
+  font-weight: bold;
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+/* Cards & Sections */
+.card {
+  background: rgba(14, 10, 24, 0.88);
+  border: 1.5px solid #9333ea;
+  box-shadow: 0 0 22px rgba(147, 51, 234, 0.25);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.hero {
+  text-align: center;
+  background: linear-gradient(135deg, rgba(88, 28, 135, 0.7), rgba(15, 10, 28, 0.92));
+}
+
+.hero h2 {
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.hero p {
+  font-size: 0.92rem;
+  color: #e2e8f0;
+}
+
+/* Refer & Cash Earned Buttons Row */
+.action-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.btn-white, .btn-green {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 30px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-white {
+  background: #ffffff;
+  color: #090612;
+}
+
+.btn-green {
+  background: #22c55e;
+  color: #052e16;
+}
+
+/* Inputs */
+input {
+  width: 100%;
+  padding: 13px 15px;
+  margin-bottom: 12px;
+  background-color: #090612;
+  border: 1.5px solid #7e22ce;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+input:focus {
+  border-color: #d8b4fe;
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.45);
+}
+
+/* Buttons */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(90deg, #9333ea, #c084fc, #7e22ce);
+  color: #ffffff;
+  border: none;
+  border-radius: 30px;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.55);
+  cursor: pointer;
+}
+
+.btn-danger {
+  width: 100%;
+  padding: 12px;
+  margin-top: 14px;
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 30px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Wallet Balance Box */
+.balance-box {
+  background: linear-gradient(135deg, #2e1065, #130d21);
+  border: 1px solid #a855f7;
+  border-radius: 14px;
+  padding: 16px;
+  text-align: center;
+  margin: 12px 0 16px;
+}
+
+.balance-box h3 {
+  font-size: 2rem;
+  margin-top: 4px;
+  color: #e9d5ff;
+}
+
+.add-money-box {
+  margin-bottom: 18px;
+}
+
+/* Lists & Tournament Cards */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.tournament-card {
+  background: #130d21;
+  border: 1px solid #6b21a8;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tournament-card h4 {
+  color: #f3e8ff;
+  margin-bottom: 4px;
+}
+
+.muted {
+  color: #a1a1aa;
+  font-size: 0.88rem;
+}
+
+/* Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(15, 10, 28, 0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid rgba(168, 85, 247, 0.35);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  z-index: 100;
+}
+
+.bottom-nav button {
+  background: none;
+  border: none;
+  color: #e2e8f0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+}
