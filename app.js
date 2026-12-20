@@ -21,6 +21,8 @@ const db = firebase.firestore();
 let isSignupMode = false;
 let currentUser = null;
 let currentBalance = 0;
+let selectedGame = "ALL";
+let unsubscribeTournaments = null;
 
 // ==========================================
 // 2. NAVIGATION & LOGIN / SIGNUP
@@ -42,13 +44,13 @@ function toggleAuthMode() {
   const link = document.querySelector(".switch-text a");
 
   if (isSignupMode) {
-    title.innerHTML = 'CREATE <span style="color:#c084fc;">ACCOUNT</span>';
+    if (title) title.innerHTML = 'CREATE <span style="color:#c084fc;">ACCOUNT</span>';
     nameInput.style.display = "block";
     btn.innerText = "Sign Up Now ⚡";
     toggleMsg.innerText = "Already have an account?";
     link.innerText = "Login";
   } else {
-    title.innerHTML = 'WELCOME <span style="color:#c084fc;">BACK</span>';
+    if (title) title.innerHTML = 'WELCOME <span style="color:#c084fc;">BACK</span>';
     nameInput.style.display = "none";
     btn.innerText = "Login Now ⚡";
     toggleMsg.innerText = "Don't have an account?";
@@ -96,6 +98,8 @@ auth.onAuthStateChanged((user) => {
   const authSection = document.getElementById("auth-section");
   const bottomNav = document.getElementById("bottom-nav");
 
+  loadAppBranding();
+
   if (user) {
     authSection.style.display = "none";
     bottomNav.style.display = "flex";
@@ -107,21 +111,42 @@ auth.onAuthStateChanged((user) => {
     authSection.style.display = "flex";
     bottomNav.style.display = "none";
     document.querySelectorAll(".section").forEach((s) => (s.style.display = "none"));
-    loadLoginBg();
   }
 });
 
-// Admin Panel se update ki gayi Login Background Image load karein
-function loadLoginBg() {
-  db.collection("settings").doc("app_config").get().then((doc) => {
-    if (doc.exists && doc.data().loginBgUrl) {
+// Admin Panel se Logo, Banner aur Login Background load karein
+function loadAppBranding() {
+  db.collection("settings").doc("app_config").onSnapshot((doc) => {
+    if (!doc.exists) return;
+    const data = doc.data();
+
+    // Login Background
+    if (data.loginBgUrl) {
       const authSec = document.getElementById("auth-section");
-      authSec.style.backgroundImage =
-        "linear-gradient(rgba(9, 6, 18, 0.65), rgba(9, 6, 18, 0.88)), url('" +
-        doc.data().loginBgUrl +
-        "')";
+      if (authSec) {
+        authSec.style.backgroundImage =
+          "linear-gradient(rgba(9, 6, 18, 0.65), rgba(9, 6, 18, 0.88)), url('" +
+          data.loginBgUrl +
+          "')";
+      }
     }
-  }).catch(() => {});
+
+    // Header Logo
+    const logoEl = document.getElementById("app-logo");
+    const defaultCrown = document.getElementById("default-crown");
+    if (logoEl && data.logoUrl) {
+      logoEl.src = data.logoUrl;
+      logoEl.style.display = "block";
+      if (defaultCrown) defaultCrown.style.display = "none";
+    }
+
+    // Home Banner
+    const bannerEl = document.getElementById("home-banner");
+    if (bannerEl && data.bannerUrl) {
+      bannerEl.src = data.bannerUrl;
+      bannerEl.style.display = "block";
+    }
+  }, () => {});
 }
 
 // User Profile & Real-time Wallet Balance
@@ -134,41 +159,58 @@ function loadUserProfile(uid) {
       document.getElementById("wallet-balance").innerText = currentBalance;
       document.getElementById("profile-name").innerText = data.name || "Player";
       document.getElementById("profile-email").innerText = data.email || currentUser.email;
+      const homeName = document.getElementById("home-user-name");
+      if (homeName) homeName.innerText = data.name || "Player";
+      const drawerName = document.getElementById("drawer-name");
+      if (drawerName) drawerName.innerText = data.name || "Player";
     }
   });
 }
 
 // ==========================================
-// 4. LIVE TOURNAMENTS & JOIN
+// 4. LIVE TOURNAMENTS, FILTER & JOIN
 // ==========================================
+function filterByGame(gameName) {
+  selectedGame = gameName;
+  loadTournaments();
+  const listEl = document.getElementById("tournaments-list");
+  if (listEl) listEl.scrollIntoView({ behavior: "smooth" });
+}
+
 function loadTournaments() {
-  db.collection("tournaments").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
-    const list = document.getElementById("tournaments-list");
-    list.innerHTML = "";
+  if (unsubscribeTournaments) unsubscribeTournaments();
 
-    if (snapshot.empty) {
-      list.innerHTML = '<p class="muted">Abhi koi live tournament nahi hai.</p>';
-      return;
-    }
+  unsubscribeTournaments = db.collection("tournaments")
+    .orderBy("createdAt", "desc")
+    .onSnapshot((snapshot) => {
+      const list = document.getElementById("tournaments-list");
+      list.innerHTML = "";
 
-        snapshot.forEach((doc) => {
-      const t = doc.data();
-      const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
-      const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
-      const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+      let count = 0;
+      snapshot.forEach((doc) => {
+        const t = doc.data();
+        if (selectedGame !== "ALL" && t.game !== selectedGame) return;
 
-      list.innerHTML +=
-        '<div class="tournament-card">' +
-          '<div>' +
-            '<h4>' + (t.title || "Tournament") + '</h4>' +
-            '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + '</p>' +
-            '<p class="muted">⏰ ' + (t.time || "Soon") + '</p>' +
-          '</div>' +
-          '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>' +
-        '</div>';
+        count++;
+        const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+        const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+        const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+
+        list.innerHTML +=
+          '<div class="tournament-card">' +
+            '<div>' +
+              '<h4>' + (t.title || "Tournament") + '</h4>' +
+              '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + '</p>' +
+              '<p class="muted">⏰ ' + (t.time || "Soon") + '</p>' +
+            '</div>' +
+            '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>' +
+          '</div>';
+      });
+
+      if (count === 0) {
+        list.innerHTML = '<p class="muted">' + (selectedGame === "ALL" ? "Abhi koi live tournament nahi hai." : selectedGame + " ka abhi koi match nahi hai.") + '</p>';
+      }
     });
-    
-  });
 }
 
 function joinTournament(tournamentId, title, fee) {
@@ -296,49 +338,8 @@ function loadTransactions(uid) {
       });
     }, () => {});
 }
+
 function toggleDrawer() {
   document.getElementById("side-drawer").classList.toggle("open");
   document.getElementById("drawer-overlay").classList.toggle("open");
-}
-let selectedGame = "ALL";
-
-function filterByGame(gameName) {
-  selectedGame = gameName;
-  loadTournaments();
-  // Smoothly scroll to tournaments list
-  const listEl = document.getElementById("tournaments-list");
-  if (listEl) listEl.scrollIntoView({ behavior: "smooth" });
-}
-
-// loadTournaments() ko override karke filter support dena
-function loadTournaments() {
-  db.collection("tournaments").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
-    const list = document.getElementById("tournaments-list");
-    list.innerHTML = "";
-
-    let count = 0;
-    snapshot.forEach((doc) => {
-      const t = doc.data();
-      if (selectedGame !== "ALL" && t.game !== selectedGame) return;
-
-      count++;
-      const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
-      const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
-      const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
-
-      list.innerHTML +=
-        '<div class="tournament-card">' +
-          '<div>' +
-            '<h4>' + (t.title || "Tournament") + '</h4>' +
-            '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + '</p>' +
-            '<p class="muted">⏰ ' + (t.time || "Soon") + '</p>' +
-          '</div>' +
-          '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>' +
-        '</div>';
-    });
-
-    if (count === 0) {
-      list.innerHTML = '<p class="muted">' + (selectedGame === "ALL" ? "Abhi koi live tournament nahi hai." : selectedGame + " ka abhi koi match nahi hai.") + '</p>';
-    }
-  });
 }
