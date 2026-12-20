@@ -9,7 +9,7 @@
 </head>
 <body>
 
-  <!-- Side Drawer / Profile Menu (Right Screenshot Style) -->
+  <!-- Side Drawer / Profile Menu -->
   <div id="drawer-overlay" class="drawer-overlay" onclick="toggleDrawer()"></div>
   <aside id="side-drawer" class="side-drawer">
     <div class="drawer-header">
@@ -36,7 +36,7 @@
       <button onclick="showSection('profile'); toggleDrawer();">👤 My Profile <span>›</span></button>
       <button onclick="showSection('wallet'); toggleDrawer();">💰 Wallet &amp; Coins <span>›</span></button>
       <button onclick="alert('Abhi koi nayi notification nahi hai!')">🔔 Notifications <span class="notif-dot">3</span></button>
-      <button onclick="showSection('tournaments'); toggleDrawer();">🏆 Tournament History <span>›</span></button>
+      <button onclick="showSection('home'); filterByGame('ALL'); toggleDrawer();">🏆 Tournament History <span>›</span></button>
       <button onclick="alert('Apna referral link doston ke saath share karein!')">🔗 Referral &amp; Earn <span>›</span></button>
       <button onclick="alert('Settings jald hi aayengi!')">⚙️ Settings <span>›</span></button>
       <button onclick="alert('Support: gamingwar.help@gmail.com')">🎧 Help &amp; Support <span>›</span></button>
@@ -73,7 +73,7 @@
       </div>
     </section>
 
-    <!-- 2. Home Section (Left Screenshot Style) -->
+    <!-- 2. Home Section -->
     <section id="home-section" class="section" style="display:none;">
 
       <!-- Hero Banner -->
@@ -85,7 +85,10 @@
           </button>
         </div>
         <div class="hero-brand">
-          <div class="hero-crown">👑</div>
+          <div class="hero-crown">
+            <img id="app-logo" src="" alt="" style="display:none; width:44px; height:44px; border-radius:10px; object-fit:cover;" />
+            <span id="default-crown">👑</span>
+          </div>
           <h1>GAMING <span>WAR</span></h1>
           <p>Play • Compete • Win</p>
         </div>
@@ -112,31 +115,32 @@
       </div>
 
       <!-- Big Tournament Banner -->
-      <div class="big-tournament-banner">
-        <div class="trophy-glow">🏆</div>
-        <div class="banner-text">
+      <div class="big-tournament-banner" id="home-banner-box">
+        <img id="home-banner" src="" alt="Banner" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:16px; position:absolute; inset:0; z-index:0; opacity:0.45;" />
+        <div class="trophy-glow" style="position:relative; z-index:1;">🏆</div>
+        <div class="banner-text" style="position:relative; z-index:1;">
           <h2>BIG <span>TOURNAMENT</span></h2>
           <p>Win Upto <strong>₹1,00,000</strong></p>
-          <button class="btn-purple-glow small" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">Join Now ›</button>
+          <button class="btn-purple-glow small" onclick="filterByGame('ALL')">Join Now ›</button>
         </div>
       </div>
 
       <!-- Select Your Game (4 Horizontal Cards) -->
       <div class="section-head">
         <h3>🔥 Select Your Game</h3>
-        <a href="#" onclick="return false;">View All ›</a>
+        <a href="#" onclick="filterByGame('ALL'); return false;">View All ›</a>
       </div>
       <div class="games-grid">
-        <div class="game-tile bgmi-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+        <div class="game-tile bgmi-tile" onclick="filterByGame('BGMI')">
           <div class="tile-overlay">BGMI</div>
         </div>
-        <div class="game-tile ff-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+        <div class="game-tile ff-tile" onclick="filterByGame('Free Fire')">
           <div class="tile-overlay">Free Fire</div>
         </div>
-        <div class="game-tile mc-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+        <div class="game-tile mc-tile" onclick="filterByGame('Minecraft')">
           <div class="tile-overlay">Minecraft</div>
         </div>
-        <div class="game-tile coc-tile" onclick="document.getElementById('tournaments-list').scrollIntoView({behavior:'smooth'})">
+        <div class="game-tile coc-tile" onclick="filterByGame('Clash of Clans')">
           <div class="tile-overlay">Clash of Clans</div>
         </div>
       </div>
@@ -144,17 +148,10 @@
       <!-- Upcoming Tournaments -->
       <div class="section-head" style="margin-top:18px;">
         <h3>🏆 Upcoming Tournaments</h3>
-        <a href="#" onclick="return false;">View All ›</a>
+        <a href="#" onclick="filterByGame('ALL'); return false;">View All ›</a>
       </div>
       <div id="tournaments-list" class="list">
-        <div class="tournament-card">
-          <div>
-            <h4>BGMI All Star Cup</h4>
-            <p class="muted">📅 21 Dec 2026 • 7:00 PM</p>
-            <p class="muted">👥 10K+ Players</p>
-          </div>
-          <button class="btn-gold">Register</button>
-        </div>
+        <p class="muted">Loading tournaments...</p>
       </div>
 
     </section>
@@ -189,8 +186,8 @@
   <!-- 5-Tab Bottom Navigation Bar -->
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
     <button class="active" onclick="showSection('home')"><span>🏠</span>Home</button>
-    <button onclick="showSection('home')"><span>🏆</span>Tournament</button>
-    <button onclick="showSection('home')"><span>▶️</span>Play</button>
+    <button onclick="showSection('home'); filterByGame('ALL');"><span>🏆</span>Tournament</button>
+    <button onclick="showSection('home'); filterByGame('ALL');"><span>▶️</span>Play</button>
     <button onclick="alert('Daily Rewards section jald hi aa raha hai!')"><span>🎁</span>Rewards</button>
     <button onclick="toggleDrawer()"><span>👤</span>Profile</button>
   </nav>
@@ -199,6 +196,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
