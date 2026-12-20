@@ -1,525 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gaming War</title>
-<style>
-:root{
- --bg:#080711;--panel:#141020;--purple:#8b35ff;
- --pink:#ed35d2;--text:#fff;--muted:#aaa2b9;
-}
-*{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;
-}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-#app{max-width:1100px;margin:auto;padding:16px}
-header{
- display:flex;align-items:center;justify-content:space-between;
- gap:12px;padding:12px 0;flex-wrap:wrap;
-}
-.logo{font-size:25px;font-weight:900}
-.logo span{color:var(--purple)}
-.nav{display:flex;gap:9px;flex-wrap:wrap}
-.btn{
- border:0;border-radius:10px;padding:11px 16px;
- color:white;background:linear-gradient(110deg,var(--purple),var(--pink));
- font-weight:bold;
-}
-.btn2{
- background:#211932;border:1px solid #49336b;
- color:white;border-radius:10px;padding:10px 14px;
-}
-.hero{
- margin-top:15px;padding:38px 25px;border-radius:22px;
- min-height:250px;display:flex;align-items:center;
- background:linear-gradient(110deg,#160b2d,#351064 55%,#140c24);
- border:1px solid #553080;position:relative;overflow:hidden;
-}
-.hero:after{
- content:"";position:absolute;width:240px;height:240px;
- right:-50px;top:-50px;border-radius:50%;
- background:#a32dff55;filter:blur(35px);
-}
-.hero-content{position:relative;z-index:1;max-width:600px}
-.hero h1{font-size:clamp(32px,6vw,58px);margin:0 0 12px}
-.hero h1 span{color:#d58aff}
-.hero p{color:#ddd;line-height:1.6}
-.section{margin-top:30px}
-.section-head{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;flex-wrap:wrap;
-}
-.section h2{margin:0 0 15px}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
- gap:15px;
-}
-.card{
- background:var(--panel);border:1px solid #302344;
- border-radius:17px;padding:17px;
-}
-.game-art{
- height:125px;border-radius:12px;display:grid;
- place-items:center;font-size:48px;
- background:linear-gradient(135deg,#31125b,#171126);
- margin-bottom:13px;
-}
-.card h3{margin:7px 0}
-.muted{color:var(--muted);font-size:14px;line-height:1.5}
-.tag{
- display:inline-block;background:#32164e;color:#d9aaff;
- padding:5px 9px;border-radius:20px;font-size:12px;
-}
-input{
- width:100%;padding:13px;margin:7px 0 12px;
- border-radius:10px;border:1px solid #44345c;
- background:#0c0914;color:white;outline:none;
-}
-input:focus{border-color:var(--purple)}
-label{font-size:13px;color:#d9cce9}
-footer{text-align:center;color:var(--muted);padding:35px 10px}
-#authScreen{
- min-height:90vh;display:grid;place-items:center;
-}
-.auth-box{
- width:min(100%,420px);padding:25px;
- background:var(--panel);border:1px solid #49336b;
- border-radius:20px;
-}
-.auth-box h1{text-align:center}
-.auth-box .logo{text-align:center;margin-bottom:15px}
-.notice{
- background:#24182e;border:1px solid #5c3975;
- padding:12px;border-radius:10px;color:#e5d5f5;
- font-size:13px;line-height:1.5;
-}
-.bottom-nav{
- display:flex;gap:8px;flex-wrap:wrap;
- margin:20px 0;
-}
-.bottom-nav button{flex:1;min-width:90px}
-.page{display:none}
-.page.active{display:block}
-#toast{
- position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
- background:#292039;border:1px solid #8b35ff;
- padding:12px 18px;border-radius:12px;display:none;
- z-index:10;max-width:90%;
-}
-@media(max-width:600px){
- #app{padding:12px}
- .hero{padding:28px 18px;min-height:220px}
- .nav{width:100%}
- .nav button{flex:1}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gaming War - Tournament App</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Razorpay Checkout Script -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
-<div id="app">
 
-<!-- LOGIN / SIGNUP -->
-<section id="authScreen">
- <div class="auth-box">
-  <div class="logo">GAMING <span>WAR</span></div>
-  <h1 id="authTitle">Welcome Back</h1>
-  <p class="muted" style="text-align:center">Enter the Gaming War arena</p>
-
-  <div id="nameBox" class="hidden">
-   <label>Your Name</label>
-   <input id="name" placeholder="Enter your name">
-  </div>
-
-  <label>Email</label>
-  <input id="email" type="email" placeholder="Enter email">
-
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Enter password">
-
-  <button class="btn" style="width:100%" id="authBtn">Login</button>
-  <p id="authMsg" class="muted"></p>
-
-  <p style="text-align:center">
-   <button class="btn2" id="switchAuth">Create Account</button>
-  </p>
-  <p style="text-align:center">
-   <button class="btn2" id="forgotBtn">Forgot Password?</button>
-  </p>
- </div>
-</section>
-
-<!-- MAIN WEBSITE -->
-<section id="mainScreen" class="hidden">
- <header>
-  <div class="logo">GAMING <span>WAR</span></div>
-  <div class="nav">
-   <button class="btn2" onclick="showPage('home')">Home</button>
-   <button class="btn2" onclick="showPage('games')">Games</button>
-   <button class="btn2" onclick="showPage('tournaments')">Tournaments</button>
-   <button class="btn2" onclick="showPage('profile')">Profile</button>
-  </div>
- </header>
-
- <div class="bottom-nav">
-  <button class="btn2" onclick="showPage('home')">🏠 Home</button>
-  <button class="btn2" onclick="showPage('games')">🎮 Games</button>
-  <button class="btn2" onclick="showPage('tournaments')">🏆 Events</button>
-  <button class="btn2" onclick="showPage('profile')">👤 Profile</button>
-  <button class="btn2" id="adminNav" onclick="showPage('admin')">⚙ Admin</button>
- </div>
-
- <!-- HOME -->
- <main id="home" class="page active">
-  <section class="hero">
-   <div class="hero-content">
-    <span class="tag">WELCOME TO THE ARENA</span>
-    <h1>PLAY. <span>COMPETE.</span><br>LEVEL UP.</h1>
-    <p>Join the Gaming War community. Discover games, join free events and play with friends.</p>
-    <button class="btn" onclick="showPage('tournaments')">Explore Events →</button>
-   </div>
-  </section>
-
-  <section class="section">
-   <div class="section-head">
-    <h2>🔥 Popular Games</h2>
-    <button class="btn2" onclick="showPage('games')">View All</button>
-   </div>
-   <div class="grid">
-    <div class="card">
-     <div class="game-art">🎯</div>
-     <h3>BGMI</h3>
-     <p class="muted">Battle royale gaming community.</p>
+  <!-- Top Header -->
+  <header class="topbar">
+    <h1 class="logo">🎮 GAMING WAR</h1>
+    <div class="wallet-chip" onclick="showSection('wallet')">
+      💰 ₹<span id="header-balance">0</span>
     </div>
-    <div class="card">
-     <div class="game-art">🔥</div>
-     <h3>Free Fire</h3>
-     <p class="muted">Discover players and community events.</p>
-    </div>
-    <div class="card">
-     <div class="game-art">⛏️</div>
-     <h3>Minecraft</h3>
-     <p class="muted">Build, explore and create.</p>
-    </div>
-   </div>
-  </section>
+  </header>
 
-  <section class="section">
-   <div class="section-head"><h2>🏆 Latest Events</h2></div>
-   <div id="homeEvents" class="grid"></div>
-  </section>
- </main>
+  <!-- Main Content -->
+  <main class="container">
 
- <!-- GAMES -->
- <section id="games" class="page">
-  <h2>🎮 Explore Games</h2>
-  <div class="grid">
-   <div class="card"><div class="game-art">🎯</div><h3>BGMI</h3><p class="muted">Join the BGMI community.</p></div>
-   <div class="card"><div class="game-art">🔥</div><h3>Free Fire</h3><p class="muted">Join the Free Fire community.</p></div>
-   <div class="card"><div class="game-art">⛏️</div><h3>Minecraft</h3><p class="muted">Explore Minecraft events.</p></div>
-   <div class="card"><div class="game-art">⚔️</div><h3>Other Games</h3><p class="muted">More games coming soon.</p></div>
-  </div>
- </section>
+    <!-- 1. Login / Signup Section (Full Screen Poster Theme) -->
+    <section id="auth-section">
+      <div class="login-box">
+        <h2 id="auth-title">WELCOME <span style="color:#c084fc;">BACK</span></h2>
+        <input type="text" id="auth-name" placeholder="Your Name (Signup ke liye)" style="display:none;" />
+        <input type="email" id="auth-email" placeholder="✉️ Email Address" />
+        <input type="password" id="auth-password" placeholder="🔒 Password" />
+        <button class="btn-primary" id="btn-auth-submit" onclick="handleAuth()">Login Now ⚡</button>
+        <p class="switch-text">
+          <span id="auth-toggle-msg">Don't have an account?</span>
+          <a href="#" onclick="toggleAuthMode(); return false;">Create Account</a>
+        </p>
+      </div>
+    </section>
 
- <!-- TOURNAMENTS -->
- <section id="tournaments" class="page">
-  <h2>🏆 Community Events</h2>
-  <p class="muted">Browse events and register for free.</p>
-  <div id="eventList" class="grid"></div>
- </section>
+    <!-- 2. Home / Tournaments Section -->
+    <section id="home-section" class="section" style="display:none;">
+      <div class="hero card">
+        <h2>🔥 Live Tournaments</h2>
+        <p>BGMI, Free Fire aur Minecraft matches join karein aur jeetein!</p>
+      </div>
 
- <!-- PROFILE -->
- <section id="profile" class="page">
-  <h2>👤 My Profile</h2>
-  <div class="card">
-   <h3 id="profileName">Player</h3>
-   <p class="muted" id="profileEmail"></p>
-   <label>Update Display Name</label>
-   <input id="newName" placeholder="Your display name">
-   <button class="btn" id="saveProfile">Save Profile</button>
-   <hr style="border-color:#302344;margin:20px 0">
-   <button class="btn2" id="logoutBtn">Logout</button>
-  </div>
- </section>
+      <div class="action-row">
+        <button class="btn-white" onclick="alert('Apna referral link doston ke saath share karein!')">Refer a Friend</button>
+        <button class="btn-green" onclick="showSection('wallet')">Cash Earned</button>
+      </div>
 
- <!-- ADMIN -->
- <section id="admin" class="page">
-  <h2>⚙ Admin Panel</h2>
-  <div class="notice">Admin access is restricted. Secure database rules must also be configured in Firebase.</div>
-  <div class="card" style="margin-top:15px">
-   <h3>Create Community Event</h3>
-   <label>Event Title</label>
-   <input id="eventTitle" placeholder="Example: BGMI Friendly Match">
-   <label>Game</label>
-   <input id="eventGame" placeholder="BGMI / Free Fire / Minecraft">
-   <label>Event Date</label>
-   <input id="eventDate" type="date">
-   <label>Description</label>
-   <input id="eventDescription" placeholder="Event details">
-   <button class="btn" id="createEvent">Publish Event</button>
-  </div>
-  <div class="section">
-   <h3>Manage Events</h3>
-   <div id="adminEvents" class="grid"></div>
-  </div>
- </section>
+      <div id="tournaments-list" class="list">
+        <p class="muted">Tournaments load ho rahe hain...</p>
+      </div>
+    </section>
 
- <footer>© 2026 Gaming War · Play Fair · Have Fun</footer>
-</section>
-</div>
+    <!-- 3. Wallet Section -->
+    <section id="wallet-section" class="section card" style="display:none;">
+      <h2>💰 My Wallet</h2>
+      <div class="balance-box">
+        <p class="muted">Available Balance</p>
+        <h3>₹<span id="wallet-balance">0</span></h3>
+      </div>
 
-<div id="toast"></div>
+      <div class="add-money-box">
+        <input type="number" id="add-amount" placeholder="Amount daalein (Min ₹10)" min="10" />
+        <button class="btn-primary" onclick="startWalletPayment()">+ Add Money</button>
+      </div>
 
-<script type="module">
-import { initializeApp }
- from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+      <h4>Recent Transactions</h4>
+      <div id="transaction-list" class="list">
+        <p class="muted">Abhi koi transaction nahi hai.</p>
+      </div>
+    </section>
 
-import {
- getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
- sendPasswordResetEmail,onAuthStateChanged,signOut
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    <!-- 4. Profile Section -->
+    <section id="profile-section" class="section card" style="display:none;">
+      <h2>👤 My Profile</h2>
+      <p><strong>Name:</strong> <span id="profile-name">-</span></p>
+      <p><strong>Email:</strong> <span id="profile-email">-</span></p>
+      <button class="btn-danger" onclick="logoutUser()">Logout</button>
+    </section>
 
-import {
- getFirestore,doc,setDoc,getDoc,collection,addDoc,
- getDocs,deleteDoc,query,orderBy,serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+  </main>
 
-/* Firebase configuration */
-const firebaseConfig={
- apiKey:"AIzaSyDmUU5RDEdIiL34Bnqa_tfxKnFb_7OT1Kc",
- authDomain:"priyanshu-638ae.firebaseapp.com",
- projectId:"priyanshu-638ae",
- storageBucket:"priyanshu-638ae.firebasestorage.app",
- messagingSenderId:"810261602850",
- appId:"1:810261602850:web:b6e9064467961ceef5607b",
- measurementId:"G-HSE9VEKMBQ"
-};
+  <!-- Bottom Navigation (Admin button hata diya gaya hai) -->
+  <nav id="bottom-nav" class="bottom-nav" style="display:none;">
+    <button onclick="showSection('home')">🏠 Home</button>
+    <button onclick="showSection('wallet')">💰 Wallet</button>
+    <button onclick="showSection('profile')">👤 Profile</button>
+  </nav>
 
-const ADMIN_EMAIL="YOUR_ADMIN_EMAIL";
-
-const app=initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-
-let currentUser=null;
-let isSignup=false;
-let isAdmin=false;
-
-const $=id=>document.getElementById(id);
-
-function toast(message){
- $("toast").textContent=message;
- $("toast").style.display="block";
- setTimeout(()=>$("toast").style.display="none",3000);
-}
-
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id)?.classList.add("active");
- if(id==="tournaments"||id==="home"||id==="admin")loadEvents();
-}
-
-window.showPage=showPage;
-
-function setAuthMode(signup){
- isSignup=signup;
- $("authTitle").textContent=signup?"Create Account":"Welcome Back";
- $("authBtn").textContent=signup?"Sign Up":"Login";
- $("switchAuth").textContent=signup?"Already have an account? Login":"Create Account";
- $("nameBox").classList.toggle("hidden",!signup);
- $("authMsg").textContent="";
-}
-$("switchAuth").onclick=()=>setAuthMode(!isSignup);
-
-$("authBtn").onclick=async()=>{
- const email=$("email").value.trim();
- const password=$("password").value;
- const name=$("name").value.trim();
-
- if(!email||!password){toast("Email and password required");return}
- if(password.length<6){toast("Password must be at least 6 characters");return}
- if(isSignup&&!name){toast("Enter your name");return}
-
- $("authBtn").disabled=true;
- $("authMsg").textContent="Please wait...";
-
- try{
-  if(isSignup){
-   const result=await createUserWithEmailAndPassword(auth,email,password);
-   await setDoc(doc(db,"users",result.user.uid),{
-    name,email,createdAt:serverTimestamp()
-   });
-  }else{
-   await signInWithEmailAndPassword(auth,email,password);
-  }
- }catch(error){
-  $("authMsg").textContent=error.message;
- }finally{
-  $("authBtn").disabled=false;
- }
-};
-
-$("forgotBtn").onclick=async()=>{
- const email=$("email").value.trim();
- if(!email){toast("Enter your email first");return}
- try{
-  await sendPasswordResetEmail(auth,email);
-  toast("Password reset email sent");
- }catch(error){toast(error.message)}
-};
-
-$("logoutBtn").onclick=()=>signOut(auth);
-
-async function loadProfile(user){
- const ref=doc(db,"users",user.uid);
- const snap=await getDoc(ref);
- let data=snap.exists()?snap.data():{};
-
- if(!snap.exists()){
-  data={name:user.displayName||"Player",email:user.email};
-  await setDoc(ref,data);
- }
-
- $("profileName").textContent=data.name||"Player";
- $("profileEmail").textContent=user.email||"";
- $("newName").value=data.name||"";
-}
-
-$("saveProfile").onclick=async()=>{
- if(!currentUser)return;
- const name=$("newName").value.trim();
- if(!name){toast("Enter a name");return}
- try{
-  await setDoc(doc(db,"users",currentUser.uid),{
-   name,email:currentUser.email
-  },{merge:true});
-  $("profileName").textContent=name;
-  toast("Profile updated");
- }catch(error){toast(error.message)}
-};
-
-function safe(value){
- return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",
-  '"':"&quot;","'":"&#39;"
- }[char]));
-}
-
-function eventCard(item,id,admin=false){
- return `
- <div class="card">
-  <span class="tag">${safe(item.game||"Gaming")}</span>
-  <h3>${safe(item.title||"Community Event")}</h3>
-  <p class="muted">${safe(item.description||"Join this community event.")}</p>
-  <p class="muted">📅 ${safe(item.date||"Date to be announced")}</p>
-  ${admin
-   ?`<button class="btn2 delete-event" data-id="${safe(id)}">Delete Event</button>`
-   :`<button class="btn join-event" data-id="${safe(id)}">Join Free</button>`}
- </div>`;
-}
-
-async function loadEvents(){
- try{
-  const snap=await getDocs(collection(db,"tournaments"));
-  let events=[];
-  snap.forEach(d=>events.push({id:d.id,...d.data()}));
-
-  const html=events.map(e=>eventCard(e,e.id)).join("");
-  $("eventList").innerHTML=html||'<p class="muted">No events yet. Check again soon!</p>';
-  $("homeEvents").innerHTML=events.slice(0,3).map(e=>eventCard(e,e.id)).join("")||
-   '<p class="muted">New events coming soon.</p>';
-
-  $("adminEvents").innerHTML=isAdmin?
-   (events.map(e=>eventCard(e,e.id,true)).join("")||'<p class="muted">No events to manage.</p>'):"";
-
-  document.querySelectorAll(".join-event").forEach(btn=>{
-   btn.onclick=()=>joinEvent(btn.dataset.id);
-  });
-  document.querySelectorAll(".delete-event").forEach(btn=>{
-   btn.onclick=()=>removeEvent(btn.dataset.id);
-  });
- }catch(error){
-  console.error(error);
-  toast("Could not load events: "+error.message);
- }
-}
-
-async function joinEvent(eventId){
- if(!currentUser)return;
- try{
-  const registrationId=eventId+"_"+currentUser.uid;
-  const ref=doc(db,"registrations",registrationId);
-  const existing=await getDoc(ref);
-  if(existing.exists()){toast("You already joined this event");return}
-
-  await setDoc(ref,{
-   eventId,userId:currentUser.uid,
-   email:currentUser.email,
-   joinedAt:serverTimestamp()
-  });
-  toast("You joined the event!");
- }catch(error){toast(error.message)}
-}
-
-$("createEvent").onclick=async()=>{
- if(!isAdmin){toast("Admin access required");return}
- const title=$("eventTitle").value.trim();
- const game=$("eventGame").value.trim();
- const date=$("eventDate").value;
- const description=$("eventDescription").value.trim();
-
- if(!title||!game||!date){toast("Fill title, game and date");return}
-
- try{
-  await addDoc(collection(db,"tournaments"),{
-   title,game,date,description,
-   createdAt:serverTimestamp(),
-   createdBy:currentUser.uid
-  });
-  $("eventTitle").value="";
-  $("eventGame").value="";
-  $("eventDate").value="";
-  $("eventDescription").value="";
-  toast("Event published");
-  loadEvents();
- }catch(error){toast(error.message)}
-};
-
-async function removeEvent(id){
- if(!isAdmin)return;
- if(!confirm("Delete this event?"))return;
- try{
-  await deleteDoc(doc(db,"tournaments",id));
-  toast("Event deleted");
-  loadEvents();
- }catch(error){toast(error.message)}
-}
-
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
-
- if(!user){
-  $("mainScreen").classList.add("hidden");
-  $("authScreen").classList.remove("hidden");
-  return;
- }
-
- try{
-  isAdmin=!!user.email&&user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
-  $("adminNav").classList.toggle("hidden",!isAdmin);
-
-  await loadProfile(user);
-  $("authScreen").classList.add("hidden");
-  $("mainScreen").classList.remove("hidden");
-  showPage("home");
- }catch(error){
-  console.error(error);
-  toast("Account loading error: "+error.message);
- }
-});
-</script>
+  <!-- Firebase SDK (Compat v9) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
