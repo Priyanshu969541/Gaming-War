@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10091d">
+<title>Gaming War</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090610;color:white;font-family:Arial,sans-serif}
+#app{max-width:520px;margin:auto;min-height:100vh;padding-bottom:85px}
+header{background:#140d20;padding:15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #38264c;position:sticky;top:0;z-index:5}
+.brand{font-size:21px;font-weight:bold;color:#d7a2ff}
+.coins{background:#30213f;padding:9px 12px;border-radius:20px}
+main{padding:16px}
+.panel{background:#191126;border:1px solid #38264c;border-radius:16px;padding:16px;margin-bottom:15px}
+.hero{padding:25px 18px;border-radius:18px;background:linear-gradient(120deg,#551a91,#c02e91);margin-bottom:20px}
+.hero h1{font-size:27px;margin:0 0 8px}
+h2{font-size:19px}
+h3{font-size:16px}
+.muted{color:#b7a9c5;font-size:13px}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px;color:white;font-weight:bold;background:linear-gradient(110deg,#8b42ed,#db3eaa)}
+button:disabled{opacity:.5}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border-radius:9px;border:1px solid #49325e;background:#0d0815;color:white}
+label{font-size:13px;color:#ddd}
+.full{width:100%}
+.secondary{background:#342344}
+.danger{background:#a92b45}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{background:#211532;border:1px solid #49325e;border-radius:14px;overflow:hidden;cursor:pointer}
+.gamepic{height:110px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#4b2476,#24102e)}
+.gameinfo{padding:12px}
+.event{background:#211532;border:1px solid #49325e;border-radius:13px;padding:14px;margin-bottom:12px}
+.event p{font-size:13px;color:#b7a9c5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{background:#43245c;padding:5px 9px;border-radius:15px;font-size:11px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#160e22;border-top:1px solid #49325e;display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:8}
+.nav button{background:none;color:#c9b7d9;padding:5px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.nav button.active{color:#df9cff}
+.nav span{font-size:19px}
+.notice{background:#302510;border:1px solid #80612a;color:#ffe1a0;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin-bottom:14px}
+.empty{text-align:center;color:#b7a9c5;padding:20px;font-size:13px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#38244d;padding:12px 16px;border-radius:10px;z-index:20;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="authScreen">
+<main style="padding-top:50px">
+<div style="text-align:center;margin-bottom:25px">
+<div style="font-size:35px">⚔️</div>
+<h1 style="color:#d7a2ff">GAMING WAR</h1>
+<p class="muted">Play • Compete • Enjoy</p>
+</div>
+<div class="panel">
+<div class="row">
+<button id="loginTab" style="flex:1">Login</button>
+<button id="signupTab" class="secondary" style="flex:1">Sign Up</button>
+</div>
+<form id="loginForm">
+<h2>Welcome Back</h2>
+<label>Email</label>
+<input id="loginEmail" type="email" required placeholder="Enter email">
+<label>Password</label>
+<input id="loginPassword" type="password" required placeholder="Enter password">
+<button class="full">Login</button>
+<button type="button" id="forgot" class="secondary full" style="margin-top:8px">Forgot Password?</button>
+</form>
+<form id="signupForm" class="hidden">
+<h2>Create Account</h2>
+<label>Name</label>
+<input id="signupName" required maxlength="35" placeholder="Your name">
+<label>Email</label>
+<input id="signupEmail" type="email" required placeholder="Email">
+<label>Password</label>
+<input id="signupPassword" type="password" minlength="6" required placeholder="At least 6 characters">
+<button class="full">Create Account</button>
+</form>
+<p id="authMessage" class="muted"></p>
+</div>
+</main>
+</section>
+
+<section id="mainScreen" class="hidden">
+<header>
+<div class="brand">⚔️ GAMING WAR</div>
+<div class="coins">🪙 <span id="headerCoins">100</span></div>
+</header>
+
+<main>
+<section id="homePage">
+<div class="hero" id="banner">
+<h1>Welcome to Gaming War</h1>
+<p>Find tournaments and play with friends.</p>
+</div>
+<h2>Choose Your Game</h2>
+<div class="grid">
+<div class="game" data-game="BGMI"><div class="gamepic" id="imgBGMI">🎯</div><div class="gameinfo"><b>BGMI</b><p class="muted">View tournaments →</p></div></div>
+<div class="game" data-game="Free Fire"><div class="gamepic" id="imgFreeFire">🔥</div><div class="gameinfo"><b>Free Fire</b><p class="muted">View tournaments →</p></div></div>
+<div class="game" data-game="Minecraft"><div class="gamepic" id="imgMinecraft">⛏️</div><div class="gameinfo"><b>Minecraft</b><p class="muted">View tournaments →</p></div></div>
+<div class="game" data-game="Other"><div class="gamepic">🎮</div><div class="gameinfo"><b>Other Games</b><p class="muted">View tournaments →</p></div></div>
+</div>
+<h2 style="margin-top:24px">Latest Tournaments</h2>
+<div id="homeEvents"></div>
+</section>
+
+<section id="eventsPage" class="hidden">
+<h2>All Tournaments</h2>
+<select id="gameFilter">
+<option>All</option><option>BGMI</option><option>Free Fire</option><option>Minecraft</option><option>Other</option>
+</select>
+<div id="eventsList"></div>
+</section>
+
+<section id="walletPage" class="hidden">
+<h2>Demo Wallet</h2>
+<div class="panel" style="text-align:center">
+<p class="muted">Your Demo Coins</p>
+<h1>🪙 <span id="walletCoins">100</span></h1>
+<p class="muted">Demo points only</p>
+</div>
+<div class="notice">These coins have no cash value. Deposits, withdrawals, transfers and cash prizes are not supported.</div>
+</section>
+
+<section id="profilePage" class="hidden">
+<h2>My Profile</h2>
+<div class="panel">
+<div style="text-align:center;font-size:40px">👤</div>
+<h2 id="profileName" style="text-align:center">Player</h2>
+<p id="profileEmail" class="muted" style="text-align:center"></p>
+<label>Your Name</label>
+<input id="editName" placeholder="Your name">
+<label>Game Player ID (optional)</label>
+<input id="editGameId" placeholder="Your game ID">
+<button id="saveProfile" class="full">Save Profile</button>
+<hr>
+<button id="logout" class="danger full">Logout</button>
+</div>
+<h2>My Registrations</h2>
+<div id="myEvents"></div>
+</section>
+
+<section id="adminPage" class="hidden">
+<h2>Admin Panel</h2>
+<div class="notice">Only the configured admin account should access these controls. Secure Firebase rules are required.</div>
+<div class="panel">
+<h3>Add Tournament</h3>
+<form id="addEvent">
+<label>Tournament Name</label>
+<input id="eventName" required maxlength="60" placeholder="Tournament name">
+<label>Game</label>
+<select id="eventGame"><option>BGMI</option><option>Free Fire</option><option>Minecraft</option><option>Other</option></select>
+<label>Date and Time</label>
+<input id="eventDate" type="datetime-local" required>
+<label>Maximum Players</label>
+<input id="eventSlots" type="number" min="2" max="500" value="50" required>
+<label>Description</label>
+<input id="eventDescription" maxlength="200" placeholder="Tournament details">
+<button class="full">Add Tournament</button>
+</form>
+</div>
+<div class="panel">
+<h3>Upload Images</h3>
+<select id="uploadType">
+<option value="banner">Main Banner</option>
+<option value="BGMI">BGMI Image</option>
+<option value="Free Fire">Free Fire Image</option>
+<option value="Minecraft">Minecraft Image</option>
+</select>
+<input id="imageFile" type="file" accept="image/*">
+<button id="uploadImage" class="full" type="button">Upload Image</button>
+<p id="uploadMessage" class="muted"></p>
+</div>
+<div class="panel">
+<h3>Manage Tournaments</h3>
+<div id="adminEvents"></div>
+</div>
+<div class="panel">
+<h3>Registrations</h3>
+<div id="adminRegistrations"></div>
+</div>
+</section>
+</main>
+
+<nav class="nav">
+<button class="active" data-page="homePage"><span>🏠</span>Home</button>
+<button data-page="eventsPage"><span>🏆</span>Events</button>
+<button data-page="walletPage"><span>🪙</span>Coins</button>
+<button data-page="profilePage"><span>👤</span>Profile</button>
+<button id="adminNav" class="hidden" data-page="adminPage"><span>⚙️</span>Admin</button>
+</nav>
+</section>
+</div>
+<div id="toast" class="hidden"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import {
+ getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ sendPasswordResetEmail,signOut,onAuthStateChanged,updateProfile
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import {
+ getFirestore,doc,getDoc,setDoc,collection,getDocs,addDoc,
+ deleteDoc,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import {
+ getStorage,ref,uploadBytes,getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
+
+/* FIREBASE CONFIG */
+const firebaseConfig={
+ apiKey:"AIzaSyDmUU5RDEdIiL34Bnqa_tfxKnFb_7OT1Kc",
+ authDomain:"priyanshu-638ae.firebaseapp.com",
+ projectId:"priyanshu-638ae",
+ storageBucket:"priyanshu-638ae.firebasestorage.app",
+ messagingSenderId:"810261602850",
+ appId:"1:810261602850:web:b6e9064467961ceef5607b",
+ measurementId:"G-HSE9VEKMBQ"
+};
+
+/* CHANGE THIS EMAIL TO YOUR ADMIN EMAIL */
+const ADMIN_EMAIL="YOUR_ADMIN_EMAIL";
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const storage=getStorage(app);
+
+let user=null,userData={},admin=false,events=[],registrations=[],images={};
+
+const $=id=>document.getElementById(id);
+const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").classList.remove("hidden");
+ setTimeout(()=>$("toast").classList.add("hidden"),2800);
+}
+function message(text,error=false){
+ $("authMessage").textContent=text;
+ $("authMessage").style.color=error?"#ff8393":"#b7a9c5";
+}
+function formatDate(value){
+ const d=new Date(value);
+ return isNaN(d.getTime())?"Date not set":d.toLocaleString();
+}
+function setCoins(){
+ $("headerCoins").textContent=Number(userData.coins??100);
+ $("walletCoins").textContent=Number(userData.coins??100);
+}
+function authMode(mode){
+ const login=mode==="login";
+ $("loginForm").classList.toggle("hidden",!login);
+ $("signupForm").classList.toggle("hidden",login);
+ $("loginTab").className=login?"":"secondary";
+ $("signupTab").className=login?"secondary":"";
+ message("");
+}
+$("loginTab").onclick=()=>authMode("login");
+$("signupTab").onclick=()=>authMode("signup");
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+  message("Logging in...");
+  await signInWithEmailAndPassword(auth,$("loginEmail").value.trim(),$("loginPassword").value);
+ }catch(err){message(err.message,true);}
+};
+$("signupForm").onsubmit=async e=>{
+ e.preventDefault();
+ const name=$("signupName").value.trim();
+ try{
+  message("Creating account...");
+  const result=await createUserWithEmailAndPassword(auth,$("signupEmail").value.trim(),$("signupPassword").value);
+  await updateProfile(result.user,{displayName:name});
+  await setDoc(doc(db,"users",result.user.uid),{
+   name,email:result.user.email,gameId:"",coins:100,createdAt:serverTimestamp()
+  });
+ }catch(err){message(err.message,true);}
+};
+$("forgot").onclick=async()=>{
+ const email=$("loginEmail").value.trim();
+ if(!email)return message("Enter your email first.",true);
+ try{await sendPasswordResetEmail(auth,email);message("Password reset email sent.");}
+ catch(err){message(err.message,true);}
+};
+$("logout").onclick=()=>signOut(auth);
+
+function page(id){
+ if(id==="adminPage"&&!admin)return toast("Admin access denied");
+ ["homePage","eventsPage","walletPage","profilePage","adminPage"].forEach(p=>$(p).classList.toggle("hidden",p!==id));
+ document.querySelectorAll(".nav button[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="eventsPage")renderEvents();
+ if(id==="profilePage")renderProfile();
+ if(id==="adminPage")renderAdmin();
+}
+document.querySelectorAll(".nav button[data-page]").forEach(b=>b.onclick=()=>page(b.dataset.page));
+
+async function loadUser(u){
+ const refUser=doc(db,"users",u.uid);
+ const snap=await getDoc(refUser);
+ if(snap.exists())userData=snap.data();
+ else{
+  userData={name:u.displayName||"Player",email:u.email,gameId:"",coins:100};
+  await setDoc(refUser,{...userData,createdAt:serverTimestamp()});
+ }
+ admin=(u.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase();
+ $("adminNav").classList.toggle("hidden",!admin);
+ $("profileName").textContent=userData.name||"Player";
+ $("profileEmail").textContent=u.email||"";
+ $("editName").value=userData.name||"";
+ $("editGameId").value=userData.gameId||"";
+ setCoins();
+}
+
+async function loadEvents(){
+ try{
+  const snap=await getDocs(collection(db,"tournaments"));
+  events=snap.docs.map(d=>({id:d.id,...d.data()}));
+  events.sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+ }catch(err){events=[];console.error(err);toast("Could not load tournaments. Check Firestore rules.");}
+ renderEvents();
+ renderHome();
+ if(admin)renderAdmin();
+}
+async function loadRegistrations(){
+ try{
+  const snap=await getDocs(collection(db,"registrations"));
+  registrations=snap.docs.map(d=>({id:d.id,...d.data()}));
+ }catch(err){registrations=[];console.error(err);}
+ renderProfile();
+ if(admin)renderAdmin();
+}
+
+function eventCard(item,isAdmin=false){
+ return `<div class="event">
+ <div class="row"><h3>${safe(item.name||"Tournament")}</h3><span class="tag">${safe(item.game||"Other")}</span></div>
+ <p>📅 ${safe(formatDate(item.date))}</p>
+ <p>${safe(item.description||"Join this tournament.")}</p>
+ <div class="row"><span class="muted">${Number(item.slots||0)} players • Free entry</span>
+ ${isAdmin?`<button class="danger" data-delete="${safe(item.id)}">Delete</button>`:`<button data-join="${safe(item.id)}">Join</button>`}
+ </div></div>`;
+}
+function renderEvents(){
+ const filter=$("gameFilter").value;
+ const list=events.filter(e=>filter==="All"||e.game===filter);
+ $("eventsList").innerHTML=list.length?list.map(e=>eventCard(e)).join():'<div class="empty">No tournaments available.</div>';
+}
+function renderHome(){
+ $("homeEvents").innerHTML=events.slice(0,3).map(e=>eventCard(e)).join()||'<div class="empty">No tournaments yet.</div>';
+}
+$("gameFilter").onchange=renderEvents;
+document.querySelectorAll(".game").forEach(card=>card.onclick=()=>{
+ $("gameFilter").value=card.dataset.game;
+ page("eventsPage");renderEvents();
+});
+
+document.addEventListener("click",async e=>{
+ const join=e.target.closest("[data-join]");
+ if(join){
+  const id=join.dataset.join;
+  const event=events.find(x=>x.id===id);
+  if(!event)return;
+  join.disabled=true;
+  try{
+   const rid=user.uid+"_"+id;
+   const r=doc(db,"registrations",rid);
+   if((await getDoc(r)).exists())toast("You already joined this tournament");
+   else{
+    await setDoc(r,{
+     userId:user.uid,userName:userData.name||"Player",
+     userEmail:user.email,tournamentId:id,
+     tournamentName:event.name||"",game:event.game||"",
+     createdAt:serverTimestamp()
+    });
+    toast("Tournament joined!");
+    await loadRegistrations();
+   }
+  }catch(err){toast("Join failed: "+err.message);}
+  finally{join.disabled=false;}
+ }
+ const del=e.target.closest("[data-delete]");
+ if(del){
+  if(!admin)return toast("Admin access denied");
+  if(!confirm("Delete this tournament?"))return;
+  try{await deleteDoc(doc(db,"tournaments",del.dataset.delete));toast("Tournament deleted");await loadEvents();}
+  catch(err){toast(err.message);}
+ }
+});
+
+function renderProfile(){
+ $("profileName").textContent=userData.name||"Player";
+ $("editName").value=userData.name||"";
+ $("editGameId").value=userData.gameId||"";
+ const mine=registrations.filter(r=>r.userId===user.uid);
+ $("myEvents").innerHTML=mine.map(r=>`<div class="event"><b>${safe(r.tournamentName)}</b><p>${safe(r.game)}</p><span style="color:#36d69a">Registered</span></div>`).join()||'<div class="empty">No registrations yet.</div>';
+}
+$("saveProfile").onclick=async()=>{
+ const name=$("editName").value.trim(),gameId=$("editGameId").value.trim();
+ if(name.length<2)return toast("Enter a valid name");
+ try{
+  await setDoc(doc(db,"users",user.uid),{name,gameId},{merge:true});
+  await updateProfile(user,{displayName:name});
+  userData.name=name;userData.gameId=gameId;
+  renderProfile();toast("Profile saved");
+ }catch(err){toast(err.message);}
+};
+
+$("addEvent").onsubmit=async e=>{
+ e.preventDefault();
+ if(!admin)return toast("Admin access denied");
+ const name=$("eventName").value.trim(),date=$("eventDate").value,slots=Number($("eventSlots").value);
+ if(!name||!date||slots<2)return toast("Check tournament details");
+ try{
+  await addDoc(collection(db,"tournaments"),{
+   name,game:$("eventGame").value,date,slots,
+   description:$("eventDescription").value.trim(),
+   createdAt:serverTimestamp(),createdBy:user.uid
+  });
+  e.target.reset();$("eventSlots").value=50;
+  toast("Tournament added");await loadEvents();
+ }catch(err){toast("Could not add tournament: "+err.message);}
+};
+
+function renderAdmin(){
+ if(!admin)return;
+ $("adminEvents").innerHTML=events.map(e=>eventCard(e,true)).join()||'<div class="empty">No tournaments.</div>';
+ $("adminRegistrations").innerHTML=registrations.slice(0,30).map(r=>`<div class="event"><b>${safe(r.userName)}</b><p>${safe(r.tournamentName)} • ${safe(r.game)}</p><p>${safe(r.userEmail)}</p></div>`).join()||'<div class="empty">No registrations.</div>';
+}
+
+async function loadImages(){
+ try{
+  const snap=await getDoc(doc(db,"siteContent","main"));
+  images=snap.exists()?snap.data():{};
+  applyImages();
+ }catch(err){console.error(err);}
+}
+function applyImages(){
+ if(images.banner){
+  $("banner").style.backgroundImage=`linear-gradient(90deg,#260e36aa,#260e3666),url("${images.banner}")`;
+  $("banner").style.backgroundSize="cover";
+ }
+ const ids={"BGMI":"imgBGMI","Free Fire":"imgFreeFire","Minecraft":"imgMinecraft"};
+ for(const [game,id] of Object.entries(ids)){
+  if(images[game]){
+   $(id).style.backgroundImage=`url("${images[game]}")`;
+   $(id).style.backgroundSize="cover";
+   $(id).style.backgroundPosition="center";
+   $(id).textContent="";
+  }
+ }
+}
+$("uploadImage").onclick=async()=>{
+ if(!admin)return toast("Admin access denied");
+ const file=$("imageFile").files[0],type=$("uploadType").value;
+ if(!file)return toast("Select an image");
+ if(!file.type.startsWith("image/"))return toast("Choose an image file");
+ if(file.size>5*1024*1024)return toast("Image must be below 5 MB");
+ $("uploadImage").disabled=true;
+ try{
+  const name=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const storageRef=ref(storage,`site-images/${type}_${Date.now()}_${name}`);
+  await uploadBytes(storageRef,file);
+  const url=await getDownloadURL(storageRef);
+  await setDoc(doc(db,"siteContent","main"),{[type]:url,updatedAt:serverTimestamp()},{merge:true});
+  images[type]=url;applyImages();
+  $("uploadMessage").textContent="Image uploaded successfully";
+  $("imageFile").value="";toast("Image uploaded");
+ }catch(err){$("uploadMessage").textContent=err.message;toast("Upload failed: "+err.message);}
+ finally{$("uploadImage").disabled=false;}
+};
+
+onAuthStateChanged(auth,async u=>{
+ user=u;
+ if(!u){
+  $("mainScreen").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  authMode("login");
+  return;
+ }
+ try{
+  await loadUser(u);
+  $("authScreen").classList.add("hidden");
+  $("mainScreen").classList.remove("hidden");
+  await loadImages();
+  await loadEvents();
+  await loadRegistrations();
+  page("homePage");
+ }catch(err){console.error(err);toast("Account loading error: "+err.message);}
+});
+</script>
+</body>
+</html>
