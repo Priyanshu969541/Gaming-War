@@ -300,3 +300,45 @@ function toggleDrawer() {
   document.getElementById("side-drawer").classList.toggle("open");
   document.getElementById("drawer-overlay").classList.toggle("open");
 }
+let selectedGame = "ALL";
+
+function filterByGame(gameName) {
+  selectedGame = gameName;
+  loadTournaments();
+  // Smoothly scroll to tournaments list
+  const listEl = document.getElementById("tournaments-list");
+  if (listEl) listEl.scrollIntoView({ behavior: "smooth" });
+}
+
+// loadTournaments() ko override karke filter support dena
+function loadTournaments() {
+  db.collection("tournaments").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+    const list = document.getElementById("tournaments-list");
+    list.innerHTML = "";
+
+    let count = 0;
+    snapshot.forEach((doc) => {
+      const t = doc.data();
+      if (selectedGame !== "ALL" && t.game !== selectedGame) return;
+
+      count++;
+      const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+      const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+      const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+
+      list.innerHTML +=
+        '<div class="tournament-card">' +
+          '<div>' +
+            '<h4>' + (t.title || "Tournament") + '</h4>' +
+            '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + '</p>' +
+            '<p class="muted">⏰ ' + (t.time || "Soon") + '</p>' +
+          '</div>' +
+          '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>' +
+        '</div>';
+    });
+
+    if (count === 0) {
+      list.innerHTML = '<p class="muted">' + (selectedGame === "ALL" ? "Abhi koi live tournament nahi hai." : selectedGame + " ka abhi koi match nahi hai.") + '</p>';
+    }
+  });
+}
