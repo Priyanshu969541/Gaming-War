@@ -28,6 +28,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  background-size: cover;
+  background-position: center;
 }
 
 .login-box {
@@ -45,7 +47,7 @@ body {
 .brand-title span { color: #c084fc; }
 .tagline { color: #e9d5ff; font-size: 0.9rem; margin-bottom: 20px; font-style: italic; }
 
-/* Hero Header (Left Screenshot Style) */
+/* Hero Header */
 .hero-header {
   position: relative;
   background:
@@ -91,7 +93,13 @@ body {
   margin-top: 6px;
 }
 
-.hero-crown { font-size: 2rem; line-height: 1; }
+.hero-crown {
+  font-size: 2rem;
+  line-height: 1;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
 .hero-brand h1 {
   font-size: 2.1rem;
   font-weight: 900;
@@ -171,8 +179,10 @@ body {
   font-weight: 900;
 }
 
-/* Big Tournament Banner */
+/* Big Tournament Banner (Fixed: relative + overflow hidden) */
 .big-tournament-banner {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -251,7 +261,17 @@ body {
 .tournament-card h4 { font-size: 0.98rem; margin-bottom: 4px; }
 .muted { color: #cbd5e1; font-size: 0.78rem; margin-top: 2px; }
 
-/* Buttons & Inputs */
+/* Buttons & Inputs (Fixed: Added .btn-primary) */
+.btn-primary {
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #7e22ce, #c026d3);
+  color: #ffffff;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .btn-purple-glow {
   width: 100%;
   padding: 12px 18px;
@@ -322,7 +342,7 @@ input {
 }
 .balance-box h3 { font-size: 2rem; color: #fde047; }
 
-/* Side Drawer / Profile Menu (Right Screenshot Style) */
+/* Side Drawer / Profile Menu */
 .drawer-overlay {
   display: none;
   position: fixed;
@@ -427,4 +447,3 @@ input {
 }
 .bottom-nav button span { font-size: 1.15rem; }
 .bottom-nav button.active { color: #e879f9; }
-
