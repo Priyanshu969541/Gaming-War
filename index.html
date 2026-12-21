@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gaming War - Play · Compete · Win</title>
-  <link rel="stylesheet" href="style.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
@@ -36,7 +36,7 @@
       <button onclick="showSection('profile'); toggleDrawer();">👤 My Profile <span>›</span></button>
       <button onclick="showSection('wallet'); toggleDrawer();">💰 Wallet &amp; Coins <span>›</span></button>
       <button onclick="alert('Abhi koi nayi notification nahi hai!')">🔔 Notifications <span class="notif-dot">3</span></button>
-      <button onclick="showSection('home'); filterByGame('ALL'); toggleDrawer();">🏆 Tournament History <span>›</span></button>
+      <button onclick="openTournamentHistory(); toggleDrawer();">🏆 Tournament History <span>›</span></button>
       <button onclick="copyReferralLink(); toggleDrawer();">🔗 Referral &amp; Earn <span>›</span></button>
       <button onclick="alert('Settings jald hi aayengi!')">⚙️ Settings <span>›</span></button>
       <button onclick="alert('Support: gamingwar.help@gmail.com')">🎧 Help &amp; Support <span>›</span></button>
@@ -175,6 +175,18 @@
       <button class="btn-danger" style="margin-top:10px;" onclick="logoutUser()">Logout</button>
     </section>
 
+    <!-- 5. Tournament History Section -->
+    <section id="history-section" class="section card" style="display:none;">
+      <h2>🏆 Tournament History</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;">
+        <button id="hist-tab-upcoming" class="btn-purple-glow" style="padding:10px; font-size:0.85rem;" onclick="switchHistoryTab('upcoming')">Upcoming</button>
+        <button id="hist-tab-ended" class="btn-purple-glow" style="padding:10px; font-size:0.85rem; background:#1e1b4b; box-shadow:none;" onclick="switchHistoryTab('ended')">Ended</button>
+      </div>
+      <div id="history-list" class="list">
+        <p class="muted">Loading history...</p>
+      </div>
+    </section>
+
   </main>
 
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
@@ -188,6 +200,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>
