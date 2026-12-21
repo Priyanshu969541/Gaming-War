@@ -615,3 +615,65 @@ function showMatchResult(tournamentId, title) {
     .catch((err) => alert("Result Error: " + err.message));
 }
 
+// ==========================================
+// MANUAL UPI DEPOSIT SYSTEM (mrpriyanshu9836@nyes)
+// ==========================================
+
+// Direct PhonePe / Paytm / GPay / Navi kholne ka function
+function payViaUPI() {
+  const amount = parseInt(document.getElementById("d-amount").value);
+  if (isNaN(amount) || amount < 10) {
+    alert("Pehle kam se kam ₹10 amount daalein!");
+    return;
+  }
+
+  const upiId = "mrpriyanshu9836@nyes";
+  const name = encodeURIComponent("Gaming War");
+  const note = encodeURIComponent("Wallet Add Money");
+
+  const upiUrl = `upi://pay?pa=${upiId}&pn=${name}&am=${amount}&cu=INR&tn=${note}`;
+  window.location.href = upiUrl;
+}
+
+// UTR Submit karke Admin ko request bhejne ka function
+async function submitDepositRequest() {
+  const user = firebase.auth().currentUser;
+  if (!user) return alert("Pehle login karein!");
+
+  const amount = parseInt(document.getElementById("d-amount").value);
+  const utr = document.getElementById("d-utr").value.trim();
+
+  if (isNaN(amount) || amount < 10) {
+    return alert("Minimum ₹10 add kar sakte hain!");
+  }
+  if (!/^\d{12}$/.test(utr)) {
+    return alert("Sahi 12-digit UTR number daalein!");
+  }
+
+  try {
+    // Check karein ki same UTR pehle use toh nahi hua
+    const existing = await db.collection("deposits").where("utr", "==", utr).get();
+    if (!existing.empty) {
+      return alert("Yeh UTR number pehle hi submit ho chuka hai!");
+    }
+
+    const userDoc = await db.collection("users").doc(user.uid).get();
+    const userName = userDoc.exists ? (userDoc.data().name || "Player") : "Player";
+
+    await db.collection("deposits").add({
+      userId: user.uid,
+      userName: userName,
+      userEmail: user.email || "",
+      amount: amount,
+      utr: utr,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    alert("Request bhej di gayi! Admin verify karke wallet mein ₹" + amount + " add kar denge. ✅");
+    document.getElementById("d-amount").value = "";
+    document.getElementById("d-utr").value = "";
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
