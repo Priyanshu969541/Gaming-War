@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Gaming War - Play · Compete · Win</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=9" />
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 </head>
 <body>
 
-  <!-- Side Drawer / Profile Menu -->
+  <!-- Side Drawer -->
   <div id="drawer-overlay" class="drawer-overlay" onclick="toggleDrawer()"></div>
   <aside id="side-drawer" class="side-drawer">
     <div class="drawer-header">
@@ -37,7 +37,7 @@
       <button onclick="showSection('wallet'); toggleDrawer();">💰 Wallet &amp; Coins <span>›</span></button>
       <button onclick="alert('Abhi koi nayi notification nahi hai!')">🔔 Notifications <span class="notif-dot">3</span></button>
       <button onclick="showSection('home'); filterByGame('ALL'); toggleDrawer();">🏆 Tournament History <span>›</span></button>
-      <button onclick="alert('Apna referral link doston ke saath share karein!')">🔗 Referral &amp; Earn <span>›</span></button>
+      <button onclick="copyReferralLink(); toggleDrawer();">🔗 Referral &amp; Earn <span>›</span></button>
       <button onclick="alert('Settings jald hi aayengi!')">⚙️ Settings <span>›</span></button>
       <button onclick="alert('Support: gamingwar.help@gmail.com')">🎧 Help &amp; Support <span>›</span></button>
       <button onclick="alert('Gaming War v1.0 - Play Smart, Win Big!')">ℹ️ About Us <span>›</span></button>
@@ -75,8 +75,6 @@
 
     <!-- 2. Home Section -->
     <section id="home-section" class="section" style="display:none;">
-
-      <!-- Hero Banner -->
       <div class="hero-header">
         <div class="hero-topbar">
           <button class="icon-btn" onclick="toggleDrawer()">☰</button>
@@ -94,7 +92,6 @@
         </div>
       </div>
 
-      <!-- Welcome Back User Strip -->
       <div class="welcome-strip" onclick="showSection('wallet')">
         <div class="welcome-left">
           <div class="mini-avatar">👑</div>
@@ -114,7 +111,6 @@
         </div>
       </div>
 
-      <!-- Big Tournament Banner -->
       <div class="big-tournament-banner" id="home-banner-box">
         <img id="home-banner" src="" alt="Banner" style="display:none; width:100%; height:100%; object-fit:cover; border-radius:16px; position:absolute; inset:0; z-index:0; opacity:0.45;" />
         <div class="trophy-glow" style="position:relative; z-index:1;">🏆</div>
@@ -125,7 +121,6 @@
         </div>
       </div>
 
-      <!-- Select Your Game (4 Horizontal Cards) -->
       <div class="section-head">
         <h3>🔥 Select Your Game</h3>
         <a href="#" onclick="filterByGame('ALL'); return false;">View All ›</a>
@@ -145,7 +140,6 @@
         </div>
       </div>
 
-      <!-- Upcoming Tournaments -->
       <div class="section-head" style="margin-top:18px;">
         <h3>🏆 Upcoming Tournaments</h3>
         <a href="#" onclick="filterByGame('ALL'); return false;">View All ›</a>
@@ -153,7 +147,6 @@
       <div id="tournaments-list" class="list">
         <p class="muted">Loading tournaments...</p>
       </div>
-
     </section>
 
     <!-- 3. Wallet Section -->
@@ -178,12 +171,12 @@
       <h2>👤 My Profile</h2>
       <p><strong>Name:</strong> <span id="profile-name">-</span></p>
       <p><strong>Email:</strong> <span id="profile-email">-</span></p>
-      <button class="btn-danger" onclick="logoutUser()">Logout</button>
+      <button class="btn-purple-glow" style="margin-top:12px;" onclick="copyReferralLink()">🔗 Copy Referral Link</button>
+      <button class="btn-danger" style="margin-top:10px;" onclick="logoutUser()">Logout</button>
     </section>
 
   </main>
 
-  <!-- 5-Tab Bottom Navigation Bar -->
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
     <button class="active" onclick="showSection('home')"><span>🏠</span>Home</button>
     <button onclick="showSection('home'); filterByGame('ALL');"><span>🏆</span>Tournament</button>
@@ -192,10 +185,9 @@
     <button onclick="toggleDrawer()"><span>👤</span>Profile</button>
   </nav>
 
-  <!-- Firebase SDK (Compat v9) -->
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
