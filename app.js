@@ -11,7 +11,6 @@ const firebaseConfig = {
   measurementId: "G-Q4B37Y6LL5"
 };
 
-// Yahan apni Razorpay Key ID daalein (testing ke liye rzp_test_... key)
 const RAZORPAY_KEY_ID = "YOUR_RAZORPAY_KEY_ID";
 
 firebase.initializeApp(firebaseConfig);
@@ -23,9 +22,17 @@ let currentUser = null;
 let currentBalance = 0;
 let selectedGame = "ALL";
 let unsubscribeTournaments = null;
+let joinedTournamentIds = new Set();
+
+// URL se Referral ID (?ref=USER_UID) pakdein
+const urlParams = new URLSearchParams(window.location.search);
+const referredByUid = urlParams.get("ref");
+if (referredByUid) {
+  localStorage.setItem("gw_referred_by", referredByUid);
+}
 
 // ==========================================
-// 2. NAVIGATION & LOGIN / SIGNUP
+// 2. NAVIGATION & LOGIN / SIGNUP (WITH REFERRAL)
 // ==========================================
 function showSection(sectionId) {
   document.querySelectorAll(".section").forEach((sec) => {
@@ -37,20 +44,17 @@ function showSection(sectionId) {
 
 function toggleAuthMode() {
   isSignupMode = !isSignupMode;
-  const title = document.getElementById("auth-title");
   const nameInput = document.getElementById("auth-name");
   const btn = document.getElementById("btn-auth-submit");
   const toggleMsg = document.getElementById("auth-toggle-msg");
   const link = document.querySelector(".switch-text a");
 
   if (isSignupMode) {
-    if (title) title.innerHTML = 'CREATE <span style="color:#c084fc;">ACCOUNT</span>';
     nameInput.style.display = "block";
     btn.innerText = "Sign Up Now ⚡";
     toggleMsg.innerText = "Already have an account?";
     link.innerText = "Login";
   } else {
-    if (title) title.innerHTML = 'WELCOME <span style="color:#c084fc;">BACK</span>';
     nameInput.style.display = "none";
     btn.innerText = "Login Now ⚡";
     toggleMsg.innerText = "Don't have an account?";
@@ -70,13 +74,44 @@ function handleAuth() {
 
   if (isSignupMode) {
     if (!name) return alert("Apna naam daalein!");
+    const refUid = localStorage.getItem("gw_referred_by") || null;
+
     auth.createUserWithEmailAndPassword(email, password)
       .then((cred) => {
-        return db.collection("users").doc(cred.user.uid).set({
+        const newUserUid = cred.user.uid;
+        const welcomeBonus = refUid ? 10 : 0;
+
+        return db.collection("users").doc(newUserUid).set({
           name: name,
           email: email,
-          balance: 0,
+          balance: welcomeBonus,
+          referredBy: refUid,
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).then(() => {
+          if (refUid && refUid !== newUserUid) {
+            db.collection("users").doc(refUid).update({
+              balance: firebase.firestore.FieldValue.increment(20)
+            }).catch(() => {});
+
+            db.collection("transactions").add({
+              userId: refUid,
+              type: "credit",
+              amount: 20,
+              note: "Referral Bonus (" + name + " joined)",
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            }).catch(() => {});
+
+            if (welcomeBonus > 0) {
+              db.collection("transactions").add({
+                userId: newUserUid,
+                type: "credit",
+                amount: welcomeBonus,
+                note: "Welcome Referral Bonus",
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+              }).catch(() => {});
+            }
+            localStorage.removeItem("gw_referred_by");
+          }
         });
       })
       .catch((err) => alert("Signup Error: " + err.message));
@@ -91,7 +126,7 @@ function logoutUser() {
 }
 
 // ==========================================
-// 3. AUTH STATE & DATA LOADING
+// 3. AUTH STATE & BRANDING / GAMES LOADING
 // ==========================================
 auth.onAuthStateChanged((user) => {
   currentUser = user;
@@ -99,6 +134,7 @@ auth.onAuthStateChanged((user) => {
   const bottomNav = document.getElementById("bottom-nav");
 
   loadAppBranding();
+  loadDynamicGames();
 
   if (user) {
     authSection.style.display = "none";
@@ -114,24 +150,20 @@ auth.onAuthStateChanged((user) => {
   }
 });
 
-// Admin Panel se Logo, Banner aur Login Background load karein
 function loadAppBranding() {
   db.collection("settings").doc("app_config").onSnapshot((doc) => {
     if (!doc.exists) return;
     const data = doc.data();
 
-    // Login Background
     if (data.loginBgUrl) {
       const authSec = document.getElementById("auth-section");
       if (authSec) {
         authSec.style.backgroundImage =
           "linear-gradient(rgba(9, 6, 18, 0.65), rgba(9, 6, 18, 0.88)), url('" +
-          data.loginBgUrl +
-          "')";
+          data.loginBgUrl + "')";
       }
     }
 
-    // Header Logo
     const logoEl = document.getElementById("app-logo");
     const defaultCrown = document.getElementById("default-crown");
     if (logoEl && data.logoUrl) {
@@ -140,16 +172,55 @@ function loadAppBranding() {
       if (defaultCrown) defaultCrown.style.display = "none";
     }
 
-    // Home Banner
     const bannerEl = document.getElementById("home-banner");
     if (bannerEl && data.bannerUrl) {
       bannerEl.src = data.bannerUrl;
       bannerEl.style.display = "block";
     }
+
+    const tileMap = [
+      { key: "bgmiCardUrl", selector: ".bgmi-tile" },
+      { key: "ffCardUrl", selector: ".ff-tile" },
+      { key: "mcCardUrl", selector: ".mc-tile" },
+      { key: "cocCardUrl", selector: ".coc-tile" }
+    ];
+    tileMap.forEach((item) => {
+      const tile = document.querySelector(item.selector);
+      if (tile && data[item.key]) {
+        tile.style.backgroundImage = "url('" + data[item.key] + "')";
+        tile.style.backgroundSize = "cover";
+        tile.style.backgroundPosition = "center";
+      }
+    });
   }, () => {});
 }
 
-// User Profile & Real-time Wallet Balance
+function loadDynamicGames() {
+  const grid = document.querySelector(".games-grid");
+  if (!grid) return;
+
+  db.collection("games").orderBy("createdAt", "asc").onSnapshot((snapshot) => {
+    grid.querySelectorAll(".dynamic-game-tile").forEach((el) => el.remove());
+
+    snapshot.forEach((doc) => {
+      const g = doc.data();
+      const safeName = (g.name || "Game").replace(/'/g, "\\'");
+      const tile = document.createElement("div");
+      tile.className = "game-tile dynamic-game-tile";
+      tile.setAttribute("onclick", "filterByGame('" + safeName + "')");
+      if (g.imageUrl) {
+        tile.style.backgroundImage = "url('" + g.imageUrl + "')";
+        tile.style.backgroundSize = "cover";
+        tile.style.backgroundPosition = "center";
+      } else {
+        tile.style.background = "linear-gradient(135deg, #581c87, #be185d)";
+      }
+      tile.innerHTML = '<div class="tile-overlay">' + g.name + '</div>';
+      grid.appendChild(tile);
+    });
+  }, () => {});
+}
+
 function loadUserProfile(uid) {
   db.collection("users").doc(uid).onSnapshot((doc) => {
     if (doc.exists) {
@@ -168,7 +239,7 @@ function loadUserProfile(uid) {
 }
 
 // ==========================================
-// 4. LIVE TOURNAMENTS, FILTER & JOIN
+// 4. TOURNAMENTS, JOINED COUNT, BGMI ID JOIN & VIEW
 // ==========================================
 function filterByGame(gameName) {
   selectedGame = gameName;
@@ -179,38 +250,86 @@ function filterByGame(gameName) {
 
 function loadTournaments() {
   if (unsubscribeTournaments) unsubscribeTournaments();
+  if (!currentUser) return;
 
-  unsubscribeTournaments = db.collection("tournaments")
-    .orderBy("createdAt", "desc")
-    .onSnapshot((snapshot) => {
-      const list = document.getElementById("tournaments-list");
-      list.innerHTML = "";
-
-      let count = 0;
-      snapshot.forEach((doc) => {
-        const t = doc.data();
-        if (selectedGame !== "ALL" && t.game !== selectedGame) return;
-
-        count++;
-        const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
-        const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
-        const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
-
-        list.innerHTML +=
-          '<div class="tournament-card">' +
-            '<div>' +
-              '<h4>' + (t.title || "Tournament") + '</h4>' +
-              '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + '</p>' +
-              '<p class="muted">⏰ ' + (t.time || "Soon") + '</p>' +
-            '</div>' +
-            '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>' +
-          '</div>';
+  db.collection("registrations")
+    .where("userId", "==", currentUser.uid)
+    .onSnapshot((regSnapshot) => {
+      joinedTournamentIds.clear();
+      regSnapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data.tournamentId) joinedTournamentIds.add(data.tournamentId);
       });
 
-      if (count === 0) {
-        list.innerHTML = '<p class="muted">' + (selectedGame === "ALL" ? "Abhi koi live tournament nahi hai." : selectedGame + " ka abhi koi match nahi hai.") + '</p>';
-      }
+      unsubscribeTournaments = db.collection("tournaments")
+        .orderBy("createdAt", "desc")
+        .onSnapshot((snapshot) => {
+          const list = document.getElementById("tournaments-list");
+          list.innerHTML = "";
+
+          let count = 0;
+          snapshot.forEach((doc) => {
+            const t = doc.data();
+            if (selectedGame !== "ALL" && t.game !== selectedGame) return;
+
+            count++;
+            const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+            const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+            const perKill = t.perKill ?? 0;
+            const joinedCount = t.joinedCount || 0;
+            const maxSlots = t.slots || 100;
+            const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+            const isJoined = joinedTournamentIds.has(doc.id);
+
+            const actionButton = isJoined
+              ? '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem; background:#16a34a;" onclick="viewTournamentDetails(\'' + doc.id + '\')">View 👁️</button>'
+              : '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>';
+
+            list.innerHTML +=
+              '<div class="tournament-card">' +
+                '<div>' +
+                  '<h4>' + (t.title || "Tournament") + '</h4>' +
+                  '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + ' · Kill: ₹' + perKill + '</p>' +
+                  '<p class="muted">⏰ ' + (t.time || "Soon") + ' · 👥 <strong style="color:#c084fc;">' + joinedCount + '/' + maxSlots + ' Joined</strong></p>' +
+                '</div>' +
+                actionButton +
+              '</div>';
+          });
+
+          if (count === 0) {
+            list.innerHTML = '<p class="muted">' + (selectedGame === "ALL" ? "Abhi koi live tournament nahi hai." : selectedGame + " ka abhi koi match nahi hai.") + '</p>';
+          }
+        });
     });
+}
+
+function viewTournamentDetails(tournamentId) {
+  db.collection("tournaments").doc(tournamentId).get().then((doc) => {
+    if (!doc.exists) {
+      alert("Tournament details nahi mili.");
+      return;
+    }
+    const t = doc.data();
+    const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+    const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+    const perKill = t.perKill ?? 0;
+    const joinedCount = t.joinedCount || 0;
+    const maxSlots = t.slots || 100;
+    const roomId = t.roomId || "Match se 15 min pehle aayega";
+    const roomPass = t.roomPassword || "Match se 15 min pehle aayega";
+
+    alert(
+      "🏆 " + (t.title || "Tournament") + "\n" +
+      "🎮 Game: " + (t.game || "-") + "\n" +
+      "⏰ Time: " + (t.time || "Soon") + "\n" +
+      "👥 Joined: " + joinedCount + " / " + maxSlots + "\n" +
+      "💰 Entry Fee: ₹" + fee + "\n" +
+      "🏅 Prize Pool: ₹" + prize + "\n" +
+      "🔫 Per Kill: ₹" + perKill + "\n\n" +
+      "🔑 Room ID: " + roomId + "\n" +
+      "🔒 Password: " + roomPass
+    );
+  }).catch((err) => alert("Error: " + err.message));
 }
 
 function joinTournament(tournamentId, title, fee) {
@@ -221,10 +340,18 @@ function joinTournament(tournamentId, title, fee) {
     return;
   }
 
-  if (!confirm(title + " join karne ke liye ₹" + fee + " katenge. Continue karein?")) return;
+  const gameId = prompt(title + " join karne ke liye apni Game / BGMI ID (Character ID) daalein:");
+  if (!gameId || gameId.trim().length < 4) {
+    alert("Sahi Game / BGMI ID daalna zaroori hai!");
+    return;
+  }
+  const cleanGameId = gameId.trim();
+
+  if (!confirm(title + " join karne ke liye ₹" + fee + " katenge.\nGame ID: " + cleanGameId + "\n\nContinue karein?")) return;
 
   const userRef = db.collection("users").doc(currentUser.uid);
   const regRef = db.collection("registrations").doc(tournamentId + "_" + currentUser.uid);
+  const tournamentRef = db.collection("tournaments").doc(tournamentId);
 
   regRef.get().then((regDoc) => {
     if (regDoc.exists) {
@@ -237,11 +364,15 @@ function joinTournament(tournamentId, title, fee) {
         if (bal < fee) throw new Error("Balance kam hai!");
 
         transaction.update(userRef, { balance: bal - fee });
+        transaction.update(tournamentRef, {
+          joinedCount: firebase.firestore.FieldValue.increment(1)
+        });
         transaction.set(regRef, {
           tournamentId: tournamentId,
           title: title,
           userId: currentUser.uid,
           email: currentUser.email,
+          gameId: cleanGameId,
           fee: fee,
           joinedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -251,10 +382,10 @@ function joinTournament(tournamentId, title, fee) {
         userId: currentUser.uid,
         type: "debit",
         amount: fee,
-        note: "Joined " + title,
+        note: "Joined " + title + " (ID: " + cleanGameId + ")",
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      alert("Successfully Joined! 🎉");
+      alert("Successfully Joined! 🎉\nAapki Game ID: " + cleanGameId);
     });
   }).catch((err) => alert("Error: " + err.message));
 }
@@ -279,12 +410,8 @@ function startWalletPayment() {
     currency: "INR",
     name: "Gaming War",
     description: "Add Money to Wallet",
-    prefill: {
-      email: currentUser ? currentUser.email : ""
-    },
-    theme: {
-      color: "#9333ea"
-    },
+    prefill: { email: currentUser ? currentUser.email : "" },
+    theme: { color: "#9333ea" },
     handler: function (response) {
       addMoneyToWallet(amount, response.razorpay_payment_id);
     }
@@ -330,13 +457,32 @@ function loadTransactions(uid) {
         const sign = tx.type === "credit" ? "+" : "-";
         list.innerHTML +=
           '<div class="tournament-card">' +
-            '<div>' +
-              '<h4>' + tx.note + '</h4>' +
-            '</div>' +
+            '<div><h4>' + tx.note + '</h4></div>' +
             '<strong style="color:' + color + ';">' + sign + '₹' + tx.amount + '</strong>' +
           '</div>';
       });
     }, () => {});
+}
+
+// ==========================================
+// 6. REFERRAL LINK & DRAWER
+// ==========================================
+function copyReferralLink() {
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  const refLink = "https://priyanshu969541.github.io/Gaming-War/?ref=" + currentUser.uid;
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(refLink).then(() => {
+      alert("Referral Link Copy Ho Gaya! 🎉\n\n" + refLink + "\n\nIse doston ko bhejein — har signup par aapko ₹20 aur unhe ₹10 milenge!");
+    }).catch(() => {
+      prompt("Apna Referral Link copy karein:", refLink);
+    });
+  } else {
+    prompt("Apna Referral Link copy karein:", refLink);
+  }
 }
 
 function toggleDrawer() {
