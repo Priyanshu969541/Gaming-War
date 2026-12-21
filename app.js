@@ -559,4 +559,59 @@ function loadTournamentHistory() {
         }
 
         if (currentHistoryTab === "ended" && status === "ended") {
-          const safeTitle = (t.title || "Tournament").replace(/'/g,
+                    const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+          htmlItems.push(
+            '<div class="tournament-card">' +
+              '<div>' +
+                '<h4>' + (t.title || "Tournament") + '</h4>' +
+                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Ended") + '</p>' +
+                '<p class="muted">Status: <strong style="color:#4ade80;">Ended ✅</strong></p>' +
+              '</div>' +
+              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#ca8a04;" onclick="showMatchResult(\'' + tDoc.id + '\', \'' + safeTitle + '\')">Show Result 🏆</button>' +
+            '</div>'
+          );
+        }
+      }
+
+      if (htmlItems.length === 0) {
+        listEl.innerHTML = '<p class="muted">' + (currentHistoryTab === "upcoming" ? "Koi upcoming joined match nahi hai." : "Abhi koi joined match end nahi hua hai.") + '</p>';
+      } else {
+        listEl.innerHTML = htmlItems.join("");
+      }
+    })
+    .catch((err) => {
+      listEl.innerHTML = '<p class="muted">Error: ' + err.message + '</p>';
+    });
+}
+
+function showMatchResult(tournamentId, title) {
+  db.collection("registrations")
+    .where("tournamentId", "==", tournamentId)
+    .get()
+    .then((snap) => {
+      if (snap.empty) {
+        alert("Is match ka koi result data nahi mila.");
+        return;
+      }
+
+      const players = [];
+      snap.forEach((doc) => {
+        const r = doc.data();
+        players.push({
+          name: r.gameId || r.email || "Player",
+          kills: r.kills || 0,
+          winnings: r.winnings || 0
+        });
+      });
+
+      players.sort((a, b) => (b.winnings - a.winnings) || (b.kills - a.kills));
+
+      let text = "🏆 " + title + " — Final Results\n\n";
+      players.forEach((p, i) => {
+        text += (i + 1) + ". " + p.name + "  |  Kills: " + p.kills + "  |  ₹" + p.winnings + "\n";
+      });
+      alert(text);
+    })
+    .catch((err) => alert("Result Error: " + err.message));
+}
+
