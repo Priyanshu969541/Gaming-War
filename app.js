@@ -23,6 +23,7 @@ let currentBalance = 0;
 let selectedGame = "ALL";
 let unsubscribeTournaments = null;
 let joinedTournamentIds = new Set();
+let currentHistoryTab = "upcoming";
 
 // URL se Referral ID (?ref=USER_UID) pakdein
 const urlParams = new URLSearchParams(window.location.search);
@@ -489,3 +490,73 @@ function toggleDrawer() {
   document.getElementById("side-drawer").classList.toggle("open");
   document.getElementById("drawer-overlay").classList.toggle("open");
 }
+
+// ==========================================
+// 7. TOURNAMENT HISTORY (UPCOMING & ENDED) + RESULTS
+// ==========================================
+function openTournamentHistory() {
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  showSection("history");
+  switchHistoryTab("upcoming");
+}
+
+function switchHistoryTab(tab) {
+  currentHistoryTab = tab;
+  const upBtn = document.getElementById("hist-tab-upcoming");
+  const endBtn = document.getElementById("hist-tab-ended");
+
+  if (tab === "upcoming") {
+    upBtn.style.background = "";
+    endBtn.style.background = "#1e1b4b";
+  } else {
+    endBtn.style.background = "";
+    upBtn.style.background = "#1e1b4b";
+  }
+  loadTournamentHistory();
+}
+
+function loadTournamentHistory() {
+  const listEl = document.getElementById("history-list");
+  if (!listEl || !currentUser) return;
+  listEl.innerHTML = '<p class="muted">Loading...</p>';
+
+  db.collection("registrations")
+    .where("userId", "==", currentUser.uid)
+    .get()
+    .then(async (regSnap) => {
+      if (regSnap.empty) {
+        listEl.innerHTML = '<p class="muted">Aapne abhi tak koi tournament join nahi kiya hai.</p>';
+        return;
+      }
+
+      const joinedIds = [];
+      regSnap.forEach((doc) => {
+        const d = doc.data();
+        if (d.tournamentId) joinedIds.push(d.tournamentId);
+      });
+
+      const htmlItems = [];
+      for (const tId of joinedIds) {
+        const tDoc = await db.collection("tournaments").doc(tId).get();
+        if (!tDoc.exists) continue;
+        const t = tDoc.data();
+        const status = t.status || "upcoming";
+
+        if (currentHistoryTab === "upcoming" && status !== "ended") {
+          htmlItems.push(
+            '<div class="tournament-card">' +
+              '<div>' +
+                '<h4>' + (t.title || "Tournament") + '</h4>' +
+                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Soon") + '</p>' +
+                '<p class="muted">Status: <strong style="color:#c084fc;">Upcoming</strong></p>' +
+              '</div>' +
+              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#16a34a;" onclick="viewTournamentDetails(\'' + tDoc.id + '\')">View 👁️</button>' +
+            '</div>'
+          );
+        }
+
+        if (currentHistoryTab === "ended" && status === "ended") {
+          const safeTitle = (t.title || "Tournament").replace(/'/g,
