@@ -677,3 +677,58 @@ async function submitDepositRequest() {
     alert("Error: " + err.message);
   }
 }
+async function submitWithdrawRequest() {
+  const user = firebase.auth().currentUser;
+  if (!user) {
+    alert("Pehle login karein!");
+    return;
+  }
+
+  const amount = Number(document.getElementById("withdrawAmount").value.trim());
+  const upiId = document.getElementById("withdrawUpi").value.trim();
+
+  if (!amount || amount < 50) {
+    alert("Minimum withdrawal ₹50 hai.");
+    return;
+  }
+  if (!upiId || !upiId.includes("@")) {
+    alert("Sahi UPI ID daalein (jaise 9876543210@ybl).");
+    return;
+  }
+
+  try {
+    const userRef = db.collection("users").doc(user.uid);
+    const withdrawRef = db.collection("withdrawals").doc();
+
+    await db.runTransaction(async (transaction) => {
+      const userDoc = await transaction.get(userRef);
+      const currentBalance = userDoc.exists ? Number(userDoc.data().balance || 0) : 0;
+
+      if (currentBalance < amount) {
+        throw new Error(`Aapke wallet mein sirf ₹${currentBalance} hain!`);
+      }
+
+      // 1. Wallet se amount cut karein
+      transaction.set(userRef, {
+        balance: currentBalance - amount
+      }, { merge: true });
+
+      // 2. Withdrawal request create karein
+      transaction.set(withdrawRef, {
+        userId: user.uid,
+        userName: user.displayName || "Player",
+        userEmail: user.email || "",
+        amount: amount,
+        upiId: upiId,
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+
+    alert(`₹${amount} ki withdrawal request submit ho gayi! 24 ghante mein UPI par mil jayenge.`);
+    document.getElementById("withdrawAmount").value = "";
+    document.getElementById("withdrawUpi").value = "";
+  } catch (err) {
+    alert("Error: " + err.message);
+  }
+}
