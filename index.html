@@ -150,7 +150,7 @@
       </div>
     </section>
 
-    <!-- 3. Wallet Section (Updated with Manual UPI QR + UTR) -->
+    <!-- 3. Wallet Section (Manual UPI Deposit + Withdrawal) -->
     <section id="wallet-section" class="section card" style="display:none;">
       <h2>💰 Wallet &amp; Coins</h2>
       <div class="balance-box">
@@ -158,6 +158,48 @@
         <h3>₹<span id="wallet-balance">0</span></h3>
       </div>
 
+      <!-- Add Money (Manual UPI QR + Direct Pay + UTR) -->
+      <div class="add-money-box" style="margin-top:14px;">
+        <h3 style="margin-bottom:6px;">➕ Add Money (UPI)</h3>
+        <p class="muted" style="font-size:13px; margin-bottom:10px;">
+          Amount daal kar PhonePe, Paytm, GPay ya Navi se pay karein, phir 12-digit UTR submit karein.
+        </p>
+
+        <input type="number" id="d-amount" placeholder="Amount daalein (Min ₹10)" min="10" />
+        <button class="btn-purple-glow" style="background:#5f259f; margin-bottom:12px;" onclick="payViaUPI()">
+          Pay via PhonePe / Paytm / Navi ⚡
+        </button>
+
+        <div style="text-align:center; margin:12px 0;">
+          <p class="muted" style="font-size:12px; margin-bottom:6px;">Ya QR Code scan karein:</p>
+          <img src="qr-code.png" alt="UPI QR Code" style="width:160px; border-radius:10px; background:#fff; padding:6px;" />
+          <p style="margin-top:8px; font-size:13px;">UPI ID: <strong style="color:#38bdf8;">mrpriyanshu9836@nyes</strong></p>
+        </div>
+
+        <input type="text" id="d-utr" placeholder="Payment ke baad 12-digit UTR daalein" maxlength="12" />
+        <button class="btn-purple-glow" onclick="submitDepositRequest()">Submit Payment Request ✅</button>
+      </div>
+
+      <!-- Withdraw Money (Manual UPI Withdrawal) -->
+      <div class="withdraw-money-box" style="margin-top:20px; padding-top:16px; border-top:1px solid #3b0764;">
+        <h3 style="margin-bottom:6px;">💸 Withdraw Money (UPI)</h3>
+        <p class="muted" style="font-size:13px; margin-bottom:10px;">
+          Minimum withdrawal ₹50 hai. Apni UPI ID daal kar request bhejein.
+        </p>
+
+        <input type="number" id="withdrawAmount" placeholder="Amount daalein (Min ₹50)" min="50" />
+        <input type="text" id="withdrawUpi" placeholder="Apni UPI ID daalein (e.g. name@ybl)" />
+        <button class="btn-purple-glow" style="background:linear-gradient(135deg,#db2777,#9333ea);" onclick="submitWithdrawRequest()">
+          Submit Withdrawal Request 💸
+        </button>
+      </div>
+
+      <h4 style="margin-top:18px;">Recent Transactions</h4>
+      <div id="transaction-list" class="list">
+        <p class="muted">Abhi koi transaction nahi hai.</p>
+      </div>
+    </section>
+    
       <!-- Add Money (Manual UPI QR + Direct Pay + UTR) -->
       <div class="add-money-box" style="margin-top:14px;">
         <h3 style="margin-bottom:6px;">➕ Add Money (UPI)</h3>
