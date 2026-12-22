@@ -12,6 +12,7 @@ const firebaseConfig = {
 };
 
 const RAZORPAY_KEY_ID = "YOUR_RAZORPAY_KEY_ID";
+const ADMIN_UPI_ID = "mrpriyanshu9836@nyes";
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -559,131 +560,85 @@ function loadTournamentHistory() {
         }
 
         if (currentHistoryTab === "ended" && status === "ended") {
-                    const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+          const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
           htmlItems.push(
             '<div class="tournament-card">' +
               '<div>' +
                 '<h4>' + (t.title || "Tournament") + '</h4>' +
                 '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Ended") + '</p>' +
-                '<p class="muted">Status: <strong style="color:#4ade80;">Ended ✅</strong></p>' +
+                '<p class="muted">Status: <strong style="color:#f87171;">Ended</strong></p>' +
               '</div>' +
-              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#ca8a04;" onclick="showMatchResult(\'' + tDoc.id + '\', \'' + safeTitle + '\')">Show Result 🏆</button>' +
+              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#4c1d95;" onclick="alert(\'Result for ' + safeTitle + ' jald hi update hoga!\')">Result 🏆</button>' +
             '</div>'
           );
         }
       }
 
       if (htmlItems.length === 0) {
-        listEl.innerHTML = '<p class="muted">' + (currentHistoryTab === "upcoming" ? "Koi upcoming joined match nahi hai." : "Abhi koi joined match end nahi hua hai.") + '</p>';
+        listEl.innerHTML = '<p class="muted">Is tab mein abhi koi tournament nahi hai.</p>';
       } else {
         listEl.innerHTML = htmlItems.join("");
       }
-    })
-    .catch((err) => {
+    }).catch((err) => {
       listEl.innerHTML = '<p class="muted">Error: ' + err.message + '</p>';
     });
 }
 
-function showMatchResult(tournamentId, title) {
-  db.collection("registrations")
-    .where("tournamentId", "==", tournamentId)
-    .get()
-    .then((snap) => {
-      if (snap.empty) {
-        alert("Is match ka koi result data nahi mila.");
-        return;
-      }
-
-      const players = [];
-      snap.forEach((doc) => {
-        const r = doc.data();
-        players.push({
-          name: r.gameId || r.email || "Player",
-          kills: r.kills || 0,
-          winnings: r.winnings || 0
-        });
-      });
-
-      players.sort((a, b) => (b.winnings - a.winnings) || (b.kills - a.kills));
-
-      let text = "🏆 " + title + " — Final Results\n\n";
-      players.forEach((p, i) => {
-        text += (i + 1) + ". " + p.name + "  |  Kills: " + p.kills + "  |  ₹" + p.winnings + "\n";
-      });
-      alert(text);
-    })
-    .catch((err) => alert("Result Error: " + err.message));
-}
-
 // ==========================================
-// MANUAL UPI DEPOSIT SYSTEM (mrpriyanshu9836@nyes)
+// 8. MANUAL UPI DEPOSIT (QR + UTR)
 // ==========================================
-
-// Direct PhonePe / Paytm / GPay / Navi kholne ka function
 function payViaUPI() {
-  const amount = parseInt(document.getElementById("d-amount").value);
-  if (isNaN(amount) || amount < 10) {
-    alert("Pehle kam se kam ₹10 amount daalein!");
+  const amount = Number(document.getElementById("d-amount").value.trim());
+  if (!amount || amount < 10) {
+    alert("Minimum deposit ₹10 hai!");
     return;
   }
-
-  const upiId = "mrpriyanshu9836@nyes";
-  const name = encodeURIComponent("Gaming War");
-  const note = encodeURIComponent("Wallet Add Money");
-
-  const upiUrl = `upi://pay?pa=${upiId}&pn=${name}&am=${amount}&cu=INR&tn=${note}`;
+  const upiUrl = `upi://pay?pa=${ADMIN_UPI_ID}&pn=Gaming%20War&am=${amount}&cu=INR&tn=Wallet%20Deposit`;
   window.location.href = upiUrl;
 }
 
-// UTR Submit karke Admin ko request bhejne ka function
 async function submitDepositRequest() {
-  const user = firebase.auth().currentUser;
-  if (!user) return alert("Pehle login karein!");
-
-  const amount = parseInt(document.getElementById("d-amount").value);
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  const amount = Number(document.getElementById("d-amount").value.trim());
   const utr = document.getElementById("d-utr").value.trim();
 
-  if (isNaN(amount) || amount < 10) {
-    return alert("Minimum ₹10 add kar sakte hain!");
+  if (!amount || amount < 10) {
+    alert("Minimum deposit ₹10 hai!");
+    return;
   }
   if (!/^\d{12}$/.test(utr)) {
-    return alert("Sahi 12-digit UTR number daalein!");
+    alert("Sahi 12-digit UTR number daalein!");
+    return;
   }
 
   try {
-    // Check karein ki same UTR pehle use toh nahi hua
-    const existing = await db.collection("deposits").where("utr", "==", utr).get();
-    if (!existing.empty) {
-      return alert("Yeh UTR number pehle hi submit ho chuka hai!");
-    }
-
-    const userDoc = await db.collection("users").doc(user.uid).get();
-    const userName = userDoc.exists ? (userDoc.data().name || "Player") : "Player";
-
     await db.collection("deposits").add({
-      userId: user.uid,
-      userName: userName,
-      userEmail: user.email || "",
+      userId: currentUser.uid,
+      userEmail: currentUser.email || "",
       amount: amount,
       utr: utr,
       status: "pending",
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-
-    alert("Request bhej di gayi! Admin verify karke wallet mein ₹" + amount + " add kar denge. ✅");
     document.getElementById("d-amount").value = "";
     document.getElementById("d-utr").value = "";
+    alert(`₹${amount} ki deposit request submit ho gayi! Admin verify karke wallet update kar denge.`);
   } catch (err) {
-    alert("Error: " + err.message);
+    alert("Deposit Error: " + err.message);
   }
 }
+
+// ==========================================
+// 9. MANUAL UPI WITHDRAWAL
+// ==========================================
 async function submitWithdrawRequest() {
-  const user = firebase.auth().currentUser;
-  if (!user) {
+  if (!currentUser) {
     alert("Pehle login karein!");
     return;
   }
-
   const amount = Number(document.getElementById("withdrawAmount").value.trim());
   const upiId = document.getElementById("withdrawUpi").value.trim();
 
@@ -697,27 +652,21 @@ async function submitWithdrawRequest() {
   }
 
   try {
-    const userRef = db.collection("users").doc(user.uid);
+    const userRef = db.collection("users").doc(currentUser.uid);
     const withdrawRef = db.collection("withdrawals").doc();
 
     await db.runTransaction(async (transaction) => {
       const userDoc = await transaction.get(userRef);
-      const currentBalance = userDoc.exists ? Number(userDoc.data().balance || 0) : 0;
+      const bal = userDoc.exists ? Number(userDoc.data().balance || 0) : 0;
 
-      if (currentBalance < amount) {
-        throw new Error(`Aapke wallet mein sirf ₹${currentBalance} hain!`);
+      if (bal < amount) {
+        throw new Error(`Aapke wallet mein sirf ₹${bal} hain!`);
       }
 
-      // 1. Wallet se amount cut karein
-      transaction.set(userRef, {
-        balance: currentBalance - amount
-      }, { merge: true });
-
-      // 2. Withdrawal request create karein
+      transaction.set(userRef, { balance: bal - amount }, { merge: true });
       transaction.set(withdrawRef, {
-        userId: user.uid,
-        userName: user.displayName || "Player",
-        userEmail: user.email || "",
+        userId: currentUser.uid,
+        userEmail: currentUser.email || "",
         amount: amount,
         upiId: upiId,
         status: "pending",
@@ -725,10 +674,10 @@ async function submitWithdrawRequest() {
       });
     });
 
-    alert(`₹${amount} ki withdrawal request submit ho gayi! 24 ghante mein UPI par mil jayenge.`);
     document.getElementById("withdrawAmount").value = "";
     document.getElementById("withdrawUpi").value = "";
+    alert(`₹${amount} ki withdrawal request submit ho gayi! 24 ghante mein UPI par mil jayenge.`);
   } catch (err) {
-    alert("Error: " + err.message);
+    alert("Withdrawal Error: " + err.message);
   }
 }
