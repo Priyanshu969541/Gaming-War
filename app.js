@@ -567,7 +567,7 @@ function loadTournamentHistory() {
 
       const htmlItems = [];
       for (const tId of joinedIds) {
-                const tDoc = await db.collection("tournaments").doc(tId).get();
+        const tDoc = await db.collection("tournaments").doc(tId).get();
         if (!tDoc.exists) continue;
         const t = tDoc.data();
         const status = t.status || "upcoming";
@@ -586,7 +586,6 @@ function loadTournamentHistory() {
         }
 
         if (currentHistoryTab === "ended" && status === "ended") {
-          const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
           htmlItems.push(
             '<div class="tournament-card">' +
               '<div>' +
@@ -594,7 +593,7 @@ function loadTournamentHistory() {
                 '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Ended") + '</p>' +
                 '<p class="muted">Status: <strong style="color:#f87171;">Ended</strong></p>' +
               '</div>' +
-              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#4c1d95;" onclick="alert(\'Result for ' + safeTitle + ' jald hi update hoga!\')">Result 🏆</button>' +
+              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#4c1d95;" onclick="showMatchResult(\'' + tDoc.id + '\')">Result 🏆</button>' +
             '</div>'
           );
         }
@@ -608,6 +607,35 @@ function loadTournamentHistory() {
     }).catch((err) => {
       listEl.innerHTML = '<p class="muted">Error: ' + err.message + '</p>';
     });
+}
+
+function showMatchResult(tournamentId) {
+  if (!currentUser) return;
+  const regRef = db.collection("registrations").doc(tournamentId + "_" + currentUser.uid);
+
+  regRef.get().then((doc) => {
+    if (!doc.exists) {
+      alert("Aapka result record nahi mila.");
+      return;
+    }
+    const r = doc.data();
+    const kills = r.kills || 0;
+    const winnings = r.winnings || 0;
+    const creditStatus = r.credited
+      ? "✅ Wallet mein Credit ho chuki hai"
+      : (winnings > 0 ? "⏳ Verification Pending" : "No Winning Amount");
+
+    alert(
+      "🏆 Match Result: " + (r.title || "Tournament") + "\n\n" +
+      "🎮 Game Name: " + (r.gameName || "-") + "\n" +
+      "🆔 Game ID: " + (r.gameId || "-") + "\n" +
+      "🔫 Total Kills: " + kills + "\n" +
+      "💰 Total Winning: ₹" + winnings + "\n" +
+      "📌 Status: " + creditStatus
+    );
+  }).catch((err) => {
+    alert("Result load error: " + err.message);
+  });
 }
 
 // ==========================================
@@ -707,4 +735,3 @@ async function submitWithdrawRequest() {
     alert("Withdrawal Error: " + err.message);
   }
 }
-
