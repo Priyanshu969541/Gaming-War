@@ -25,6 +25,7 @@ let selectedGame = "ALL";
 let unsubscribeTournaments = null;
 let joinedTournamentIds = new Set();
 let currentHistoryTab = "upcoming";
+let youtubeLiveUrl = "";
 
 // URL se Referral ID (?ref=USER_UID) pakdein
 const urlParams = new URLSearchParams(window.location.search);
@@ -128,7 +129,7 @@ function logoutUser() {
 }
 
 // ==========================================
-// 3. AUTH STATE & BRANDING / GAMES LOADING
+// 3. AUTH STATE & BRANDING / GAMES / BANNERS
 // ==========================================
 auth.onAuthStateChanged((user) => {
   currentUser = user;
@@ -136,6 +137,7 @@ auth.onAuthStateChanged((user) => {
   const bottomNav = document.getElementById("bottom-nav");
 
   loadAppBranding();
+  loadBannerSlider();
   loadDynamicGames();
 
   if (user) {
@@ -157,6 +159,10 @@ function loadAppBranding() {
     if (!doc.exists) return;
     const data = doc.data();
 
+    if (data.youtubeLiveUrl) {
+      youtubeLiveUrl = data.youtubeLiveUrl;
+    }
+
     if (data.loginBgUrl) {
       const authSec = document.getElementById("auth-section");
       if (authSec) {
@@ -172,12 +178,6 @@ function loadAppBranding() {
       logoEl.src = data.logoUrl;
       logoEl.style.display = "block";
       if (defaultCrown) defaultCrown.style.display = "none";
-    }
-
-    const bannerEl = document.getElementById("home-banner");
-    if (bannerEl && data.bannerUrl) {
-      bannerEl.src = data.bannerUrl;
-      bannerEl.style.display = "block";
     }
 
     const tileMap = [
@@ -241,7 +241,7 @@ function loadUserProfile(uid) {
 }
 
 // ==========================================
-// 4. TOURNAMENTS, JOINED COUNT, BGMI ID + NAME + LEVEL (45+) JOIN & VIEW
+// 4. TOURNAMENTS (ENTRY FEE BUTTON ₹X / FREE)
 // ==========================================
 function filterByGame(gameName) {
   selectedGame = gameName;
@@ -283,15 +283,16 @@ function loadTournaments() {
             const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
             const isJoined = joinedTournamentIds.has(doc.id);
 
+            const btnLabel = fee > 0 ? ("₹" + fee) : "FREE";
             const actionButton = isJoined
               ? '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem; background:#16a34a;" onclick="viewTournamentDetails(\'' + doc.id + '\')">View 👁️</button>'
-              : '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">Join</button>';
+              : '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">' + btnLabel + '</button>';
 
             list.innerHTML +=
               '<div class="tournament-card">' +
                 '<div>' +
                   '<h4>' + (t.title || "Tournament") + '</h4>' +
-                  '<p class="muted">' + (t.game || "Game") + ' · Fee: ₹' + fee + ' · Prize: ₹' + prize + ' · Kill: ₹' + perKill + '</p>' +
+                  '<p class="muted">' + (t.game || "Game") + ' · Prize: ₹' + prize + ' · Kill: ₹' + perKill + '</p>' +
                   '<p class="muted">⏰ ' + (t.time || "Soon") + ' · 👥 <strong style="color:#c084fc;">' + joinedCount + '/' + maxSlots + ' Joined</strong></p>' +
                 '</div>' +
                 actionButton +
@@ -342,7 +343,6 @@ function joinTournament(tournamentId, title, fee) {
     return;
   }
 
-  // 1. Game / BGMI ID
   const gameId = prompt(title + " join karne ke liye apni Game / BGMI ID (Character ID) daalein:");
   if (!gameId || gameId.trim().length < 4) {
     alert("Sahi Game / BGMI ID daalna zaroori hai!");
@@ -350,7 +350,6 @@ function joinTournament(tournamentId, title, fee) {
   }
   const cleanGameId = gameId.trim();
 
-  // 2. Game Name (In-Game Name)
   const gameName = prompt("Apna Game Name (In-Game Name) daalein:");
   if (!gameName || gameName.trim().length < 2) {
     alert("Sahi Game Name daalna zaroori hai!");
@@ -358,7 +357,6 @@ function joinTournament(tournamentId, title, fee) {
   }
   const cleanGameName = gameName.trim();
 
-  // 3. ID Level (Minimum 45)
   const levelInput = prompt("Apni Game ID ka Level daalein (Minimum Level 45):");
   if (levelInput === null) return;
   const idLevel = parseInt(levelInput.trim(), 10);
@@ -419,54 +417,8 @@ function joinTournament(tournamentId, title, fee) {
 }
 
 // ==========================================
-// 5. WALLET PAYMENT (RAZORPAY)
+// 5. WALLET PAYMENT & TRANSACTIONS
 // ==========================================
-function startWalletPayment() {
-  const amount = parseInt(document.getElementById("add-amount").value);
-  if (isNaN(amount) || amount < 10) {
-    alert("Minimum ₹10 add kar sakte hain!");
-    return;
-  }
-  if (!RAZORPAY_KEY_ID || RAZORPAY_KEY_ID === "YOUR_RAZORPAY_KEY_ID") {
-    alert("Pehle app.js mein apni RAZORPAY_KEY_ID set karein!");
-    return;
-  }
-
-  const options = {
-    key: RAZORPAY_KEY_ID,
-    amount: amount * 100,
-    currency: "INR",
-    name: "Gaming War",
-    description: "Add Money to Wallet",
-    prefill: { email: currentUser ? currentUser.email : "" },
-    theme: { color: "#9333ea" },
-    handler: function (response) {
-      addMoneyToWallet(amount, response.razorpay_payment_id);
-    }
-  };
-
-  const rzp = new Razorpay(options);
-  rzp.open();
-}
-
-function addMoneyToWallet(amount, paymentId) {
-  const userRef = db.collection("users").doc(currentUser.uid);
-  userRef.update({
-    balance: firebase.firestore.FieldValue.increment(amount)
-  }).then(() => {
-    return db.collection("transactions").add({
-      userId: currentUser.uid,
-      type: "credit",
-      amount: amount,
-      note: "Added via Razorpay (" + paymentId + ")",
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-  }).then(() => {
-    document.getElementById("add-amount").value = "";
-    alert("₹" + amount + " wallet mein add ho gaye! 💰");
-  }).catch((err) => alert("Wallet Update Error: " + err.message));
-}
-
 function loadTransactions(uid) {
   db.collection("transactions")
     .where("userId", "==", uid)
@@ -501,10 +453,9 @@ function copyReferralLink() {
     return;
   }
   const refLink = "https://priyanshu969541.github.io/Gaming-War/?ref=" + currentUser.uid;
-
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(refLink).then(() => {
-      alert("Referral Link Copy Ho Gaya! 🎉\n\n" + refLink + "\n\nIse doston ko bhejein — har signup par aapko ₹20 aur unhe ₹10 milenge!");
+      alert("Referral Link Copy Ho Gaya! 🎉\n\n" + refLink);
     }).catch(() => {
       prompt("Apna Referral Link copy karein:", refLink);
     });
@@ -518,8 +469,8 @@ function toggleDrawer() {
   document.getElementById("drawer-overlay").classList.toggle("open");
 }
 
-// ==========================================
-// 7. TOURNAMENT HISTORY (UPCOMING & ENDED) + RESULTS
+ // ==========================================
+// 7. TOURNAMENT HISTORY & MATCH RESULTS
 // ==========================================
 function openTournamentHistory() {
   if (!currentUser) {
@@ -534,7 +485,6 @@ function switchHistoryTab(tab) {
   currentHistoryTab = tab;
   const upBtn = document.getElementById("hist-tab-upcoming");
   const endBtn = document.getElementById("hist-tab-ended");
-
   if (tab === "upcoming") {
     upBtn.style.background = "";
     endBtn.style.background = "#1e1b4b";
@@ -652,21 +602,12 @@ function payViaUPI() {
 }
 
 async function submitDepositRequest() {
-  if (!currentUser) {
-    alert("Pehle login karein!");
-    return;
-  }
+  if (!currentUser) return alert("Pehle login karein!");
   const amount = Number(document.getElementById("d-amount").value.trim());
   const utr = document.getElementById("d-utr").value.trim();
 
-  if (!amount || amount < 10) {
-    alert("Minimum deposit ₹10 hai!");
-    return;
-  }
-  if (!/^\d{12}$/.test(utr)) {
-    alert("Sahi 12-digit UTR number daalein!");
-    return;
-  }
+  if (!amount || amount < 10) return alert("Minimum deposit ₹10 hai!");
+  if (!/^\d{12}$/.test(utr)) return alert("Sahi 12-digit UTR number daalein!");
 
   try {
     await db.collection("deposits").add({
@@ -689,21 +630,12 @@ async function submitDepositRequest() {
 // 9. MANUAL UPI WITHDRAWAL
 // ==========================================
 async function submitWithdrawRequest() {
-  if (!currentUser) {
-    alert("Pehle login karein!");
-    return;
-  }
+  if (!currentUser) return alert("Pehle login karein!");
   const amount = Number(document.getElementById("withdrawAmount").value.trim());
   const upiId = document.getElementById("withdrawUpi").value.trim();
 
-  if (!amount || amount < 50) {
-    alert("Minimum withdrawal ₹50 hai.");
-    return;
-  }
-  if (!upiId || !upiId.includes("@")) {
-    alert("Sahi UPI ID daalein (jaise 9876543210@ybl).");
-    return;
-  }
+  if (!amount || amount < 50) return alert("Minimum withdrawal ₹50 hai.");
+  if (!upiId || !upiId.includes("@")) return alert("Sahi UPI ID daalein (jaise 9876543210@ybl).");
 
   try {
     const userRef = db.collection("users").doc(currentUser.uid);
@@ -712,10 +644,7 @@ async function submitWithdrawRequest() {
     await db.runTransaction(async (transaction) => {
       const userDoc = await transaction.get(userRef);
       const bal = userDoc.exists ? Number(userDoc.data().balance || 0) : 0;
-
-      if (bal < amount) {
-        throw new Error(`Aapke wallet mein sirf ₹${bal} hain!`);
-      }
+      if (bal < amount) throw new Error(`Aapke wallet mein sirf ₹${bal} hain!`);
 
       transaction.set(userRef, { balance: bal - amount }, { merge: true });
       transaction.set(withdrawRef, {
@@ -734,4 +663,83 @@ async function submitWithdrawRequest() {
   } catch (err) {
     alert("Withdrawal Error: " + err.message);
   }
+}
+
+// ==========================================
+// 10. YOUTUBE LIVE STREAM BUTTON
+// ==========================================
+function openYouTubeLive() {
+  if (youtubeLiveUrl && youtubeLiveUrl.trim() !== "") {
+    window.open(youtubeLiveUrl.trim(), "_blank");
+  } else {
+    alert("Abhi koi live streaming link set nahi hai! Admin Panel se YouTube link daalein.");
+  }
+}
+
+// ==========================================
+// 11. AUTO-SWIPE BANNER SLIDER (EVERY 6 SEC)
+// ==========================================
+let bannerList = [];
+let currentBannerIndex = 0;
+let bannerTimer = null;
+
+function loadBannerSlider() {
+  const slidesEl = document.getElementById("banner-slides");
+  const dotsEl = document.getElementById("banner-dots");
+  const defaultEl = document.getElementById("default-banner-content");
+  if (!slidesEl || !dotsEl) return;
+
+  db.collection("banners").orderBy("createdAt", "desc").onSnapshot((snapshot) => {
+    bannerList = [];
+    snapshot.forEach((doc) => {
+      const b = doc.data();
+      if (b.imageUrl) bannerList.push(b);
+    });
+
+    if (bannerTimer) clearInterval(bannerTimer);
+
+    if (bannerList.length === 0) {
+      slidesEl.innerHTML = "";
+      dotsEl.innerHTML = "";
+      if (defaultEl) defaultEl.style.display = "flex";
+      return;
+    }
+
+    if (defaultEl) defaultEl.style.display = "none";
+    currentBannerIndex = 0;
+    renderBannerSlide(currentBannerIndex);
+
+    if (bannerList.length > 1) {
+      bannerTimer = setInterval(() => {
+        currentBannerIndex = (currentBannerIndex + 1) % bannerList.length;
+        renderBannerSlide(currentBannerIndex);
+      }, 6000);
+    }
+  }, () => {});
+}
+
+function renderBannerSlide(index) {
+  const slidesEl = document.getElementById("banner-slides");
+  const dotsEl = document.getElementById("banner-dots");
+  const b = bannerList[index];
+  if (!b) return;
+
+  slidesEl.innerHTML = `
+    <img src="${b.imageUrl}"
+         alt="Banner"
+         onclick="${b.link ? `window.open('${b.link}', '_blank')` : "filterByGame('ALL')"}"
+         style="width:100%; height:100%; object-fit:cover; border-radius:16px; cursor:pointer; transition:opacity 0.5s ease;" />
+  `;
+
+  dotsEl.innerHTML = bannerList.map((_, i) => `
+    <span onclick="goToBanner(${i})"
+          style="width:${i === index ? '16px' : '7px'}; height:7px; border-radius:10px;
+                 background:${i === index ? '#c084fc' : 'rgba(255,255,255,0.45)'};
+                 transition:all 0.3s ease; cursor:pointer;"></span>
+  `).join("");
+}
+
+function goToBanner(i) {
+  currentBannerIndex = i;
+  renderBannerSlide(i);
 }
