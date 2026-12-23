@@ -567,4 +567,144 @@ function loadTournamentHistory() {
 
       const htmlItems = [];
       for (const tId of joinedIds) {
-        const tDoc = await db.collection("tournaments")
+                const tDoc = await db.collection("tournaments").doc(tId).get();
+        if (!tDoc.exists) continue;
+        const t = tDoc.data();
+        const status = t.status || "upcoming";
+
+        if (currentHistoryTab === "upcoming" && status !== "ended") {
+          htmlItems.push(
+            '<div class="tournament-card">' +
+              '<div>' +
+                '<h4>' + (t.title || "Tournament") + '</h4>' +
+                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Soon") + '</p>' +
+                '<p class="muted">Status: <strong style="color:#c084fc;">Upcoming</strong></p>' +
+              '</div>' +
+              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#16a34a;" onclick="viewTournamentDetails(\'' + tDoc.id + '\')">View 👁️</button>' +
+            '</div>'
+          );
+        }
+
+        if (currentHistoryTab === "ended" && status === "ended") {
+          const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+          htmlItems.push(
+            '<div class="tournament-card">' +
+              '<div>' +
+                '<h4>' + (t.title || "Tournament") + '</h4>' +
+                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Ended") + '</p>' +
+                '<p class="muted">Status: <strong style="color:#f87171;">Ended</strong></p>' +
+              '</div>' +
+              '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#4c1d95;" onclick="alert(\'Result for ' + safeTitle + ' jald hi update hoga!\')">Result 🏆</button>' +
+            '</div>'
+          );
+        }
+      }
+
+      if (htmlItems.length === 0) {
+        listEl.innerHTML = '<p class="muted">Is tab mein abhi koi tournament nahi hai.</p>';
+      } else {
+        listEl.innerHTML = htmlItems.join("");
+      }
+    }).catch((err) => {
+      listEl.innerHTML = '<p class="muted">Error: ' + err.message + '</p>';
+    });
+}
+
+// ==========================================
+// 8. MANUAL UPI DEPOSIT (QR + UTR)
+// ==========================================
+function payViaUPI() {
+  const amount = Number(document.getElementById("d-amount").value.trim());
+  if (!amount || amount < 10) {
+    alert("Minimum deposit ₹10 hai!");
+    return;
+  }
+  const upiUrl = `upi://pay?pa=${ADMIN_UPI_ID}&pn=Gaming%20War&am=${amount}&cu=INR&tn=Wallet%20Deposit`;
+  window.location.href = upiUrl;
+}
+
+async function submitDepositRequest() {
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  const amount = Number(document.getElementById("d-amount").value.trim());
+  const utr = document.getElementById("d-utr").value.trim();
+
+  if (!amount || amount < 10) {
+    alert("Minimum deposit ₹10 hai!");
+    return;
+  }
+  if (!/^\d{12}$/.test(utr)) {
+    alert("Sahi 12-digit UTR number daalein!");
+    return;
+  }
+
+  try {
+    await db.collection("deposits").add({
+      userId: currentUser.uid,
+      userEmail: currentUser.email || "",
+      amount: amount,
+      utr: utr,
+      status: "pending",
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("d-amount").value = "";
+    document.getElementById("d-utr").value = "";
+    alert(`₹${amount} ki deposit request submit ho gayi! Admin verify karke wallet update kar denge.`);
+  } catch (err) {
+    alert("Deposit Error: " + err.message);
+  }
+}
+
+// ==========================================
+// 9. MANUAL UPI WITHDRAWAL
+// ==========================================
+async function submitWithdrawRequest() {
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  const amount = Number(document.getElementById("withdrawAmount").value.trim());
+  const upiId = document.getElementById("withdrawUpi").value.trim();
+
+  if (!amount || amount < 50) {
+    alert("Minimum withdrawal ₹50 hai.");
+    return;
+  }
+  if (!upiId || !upiId.includes("@")) {
+    alert("Sahi UPI ID daalein (jaise 9876543210@ybl).");
+    return;
+  }
+
+  try {
+    const userRef = db.collection("users").doc(currentUser.uid);
+    const withdrawRef = db.collection("withdrawals").doc();
+
+    await db.runTransaction(async (transaction) => {
+      const userDoc = await transaction.get(userRef);
+      const bal = userDoc.exists ? Number(userDoc.data().balance || 0) : 0;
+
+      if (bal < amount) {
+        throw new Error(`Aapke wallet mein sirf ₹${bal} hain!`);
+      }
+
+      transaction.set(userRef, { balance: bal - amount }, { merge: true });
+      transaction.set(withdrawRef, {
+        userId: currentUser.uid,
+        userEmail: currentUser.email || "",
+        amount: amount,
+        upiId: upiId,
+        status: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    });
+
+    document.getElementById("withdrawAmount").value = "";
+    document.getElementById("withdrawUpi").value = "";
+    alert(`₹${amount} ki withdrawal request submit ho gayi! 24 ghante mein UPI par mil jayenge.`);
+  } catch (err) {
+    alert("Withdrawal Error: " + err.message);
+  }
+}
+
