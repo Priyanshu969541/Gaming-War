@@ -241,7 +241,7 @@ function loadUserProfile(uid) {
 }
 
 // ==========================================
-// 4. TOURNAMENTS, JOINED COUNT, BGMI ID JOIN & VIEW
+// 4. TOURNAMENTS, JOINED COUNT, BGMI ID + NAME + LEVEL (45+) JOIN & VIEW
 // ==========================================
 function filterByGame(gameName) {
   selectedGame = gameName;
@@ -342,6 +342,7 @@ function joinTournament(tournamentId, title, fee) {
     return;
   }
 
+  // 1. Game / BGMI ID
   const gameId = prompt(title + " join karne ke liye apni Game / BGMI ID (Character ID) daalein:");
   if (!gameId || gameId.trim().length < 4) {
     alert("Sahi Game / BGMI ID daalna zaroori hai!");
@@ -349,7 +350,30 @@ function joinTournament(tournamentId, title, fee) {
   }
   const cleanGameId = gameId.trim();
 
-  if (!confirm(title + " join karne ke liye ₹" + fee + " katenge.\nGame ID: " + cleanGameId + "\n\nContinue karein?")) return;
+  // 2. Game Name (In-Game Name)
+  const gameName = prompt("Apna Game Name (In-Game Name) daalein:");
+  if (!gameName || gameName.trim().length < 2) {
+    alert("Sahi Game Name daalna zaroori hai!");
+    return;
+  }
+  const cleanGameName = gameName.trim();
+
+  // 3. ID Level (Minimum 45)
+  const levelInput = prompt("Apni Game ID ka Level daalein (Minimum Level 45):");
+  if (levelInput === null) return;
+  const idLevel = parseInt(levelInput.trim(), 10);
+
+  if (isNaN(idLevel) || idLevel < 45) {
+    alert("Maaf kijiye! Is tournament ko join karne ke liye ID Level kam se kam 45 hona chahiye.");
+    return;
+  }
+
+  if (!confirm(
+    title + " join karne ke liye ₹" + fee + " katenge.\n" +
+    "Game ID: " + cleanGameId + "\n" +
+    "Game Name: " + cleanGameName + "\n" +
+    "ID Level: " + idLevel + "\n\nContinue karein?"
+  )) return;
 
   const userRef = db.collection("users").doc(currentUser.uid);
   const regRef = db.collection("registrations").doc(tournamentId + "_" + currentUser.uid);
@@ -375,6 +399,8 @@ function joinTournament(tournamentId, title, fee) {
           userId: currentUser.uid,
           email: currentUser.email,
           gameId: cleanGameId,
+          gameName: cleanGameName,
+          idLevel: idLevel,
           fee: fee,
           joinedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -384,10 +410,10 @@ function joinTournament(tournamentId, title, fee) {
         userId: currentUser.uid,
         type: "debit",
         amount: fee,
-        note: "Joined " + title + " (ID: " + cleanGameId + ")",
+        note: "Joined " + title + " (" + cleanGameName + " | ID: " + cleanGameId + " | Lvl: " + idLevel + ")",
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
-      alert("Successfully Joined! 🎉\nAapki Game ID: " + cleanGameId);
+      alert("Successfully Joined! 🎉\nGame Name: " + cleanGameName + "\nID: " + cleanGameId + "\nLevel: " + idLevel);
     });
   }).catch((err) => alert("Error: " + err.message));
 }
