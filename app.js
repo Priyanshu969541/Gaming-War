@@ -279,7 +279,8 @@ function loadTournaments() {
             const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
             const perKill = t.perKill ?? 0;
             const joinedCount = t.joinedCount || 0;
-            const maxSlots = t.slots || 100;
+            const maxSlots = t.maxSlots || t.totalSlots || t.slots || (t.teamSize ? t.teamSize * 2 : 100);
+            const matchTime = t.time || t.dateTime || "Soon";
             const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
             const isJoined = joinedTournamentIds.has(doc.id);
 
@@ -293,7 +294,7 @@ function loadTournaments() {
                 '<div>' +
                   '<h4>' + (t.title || "Tournament") + '</h4>' +
                   '<p class="muted">' + (t.game || "Game") + ' · Prize: ₹' + prize + ' · Kill: ₹' + perKill + '</p>' +
-                  '<p class="muted">⏰ ' + (t.time || "Soon") + ' · 👥 <strong style="color:#c084fc;">' + joinedCount + '/' + maxSlots + ' Joined</strong></p>' +
+                  '<p class="muted">⏰ ' + matchTime + ' · 👥 <strong style="color:#c084fc;">' + joinedCount + '/' + maxSlots + ' Joined</strong></p>' +
                 '</div>' +
                 actionButton +
               '</div>';
@@ -317,14 +318,15 @@ function viewTournamentDetails(tournamentId) {
     const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
     const perKill = t.perKill ?? 0;
     const joinedCount = t.joinedCount || 0;
-    const maxSlots = t.slots || 100;
+    const maxSlots = t.maxSlots || t.totalSlots || t.slots || (t.teamSize ? t.teamSize * 2 : 100);
+    const matchTime = t.time || t.dateTime || "Soon";
     const roomId = t.roomId || "Match se 15 min pehle aayega";
-    const roomPass = t.roomPassword || "Match se 15 min pehle aayega";
+    const roomPass = t.roomPassword || t.roomPass || "Match se 15 min pehle aayega";
 
     alert(
       "🏆 " + (t.title || "Tournament") + "\n" +
       "🎮 Game: " + (t.game || "-") + "\n" +
-      "⏰ Time: " + (t.time || "Soon") + "\n" +
+      "⏰ Time: " + matchTime + "\n" +
       "👥 Joined: " + joinedCount + " / " + maxSlots + "\n" +
       "💰 Entry Fee: ₹" + fee + "\n" +
       "🏅 Prize Pool: ₹" + prize + "\n" +
@@ -443,6 +445,8 @@ function loadTransactions(uid) {
       });
     }, () => {});
 }
+
+/
 
 // ==========================================
 // 6. REFERRAL LINK & DRAWER
