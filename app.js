@@ -274,8 +274,14 @@ function loadTournaments() {
           let count = 0;
           snapshot.forEach((doc) => {
             const t = doc.data();
-            if (selectedGame !== "ALL" && t.game !== selectedGame) return;
-
+            if (selectedGame !== "ALL") {
+  if (selectedGame.toUpperCase() === "TDM") {
+    if ((t.type || "").toUpperCase() !== "TDM") return;
+  } else {
+    if (t.game !== selectedGame) return;
+  }
+            }
+            
             count++;
             const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
             const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
