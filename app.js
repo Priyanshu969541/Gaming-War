@@ -487,12 +487,18 @@ function switchHistoryTab(tab) {
   currentHistoryTab = tab;
   const upBtn = document.getElementById("hist-tab-upcoming");
   const endBtn = document.getElementById("hist-tab-ended");
+  if (!upBtn || !endBtn) return;
+
   if (tab === "upcoming") {
     upBtn.style.background = "";
+    upBtn.style.boxShadow = "";
     endBtn.style.background = "#1e1b4b";
+    endBtn.style.boxShadow = "none";
   } else {
     endBtn.style.background = "";
+    endBtn.style.boxShadow = "";
     upBtn.style.background = "#1e1b4b";
+    upBtn.style.boxShadow = "none";
   }
   loadTournamentHistory();
 }
@@ -522,14 +528,15 @@ function loadTournamentHistory() {
         const tDoc = await db.collection("tournaments").doc(tId).get();
         if (!tDoc.exists) continue;
         const t = tDoc.data();
-        const status = t.status || "upcoming";
+        const status = (t.status || "upcoming").toString().toLowerCase().trim();
+        const matchTime = t.time || t.dateTime || (status === "ended" ? "Ended" : "Soon");
 
         if (currentHistoryTab === "upcoming" && status !== "ended") {
           htmlItems.push(
             '<div class="tournament-card">' +
               '<div>' +
                 '<h4>' + (t.title || "Tournament") + '</h4>' +
-                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Soon") + '</p>' +
+                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + matchTime + '</p>' +
                 '<p class="muted">Status: <strong style="color:#c084fc;">Upcoming</strong></p>' +
               '</div>' +
               '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#16a34a;" onclick="viewTournamentDetails(\'' + tDoc.id + '\')">View 👁️</button>' +
@@ -542,7 +549,7 @@ function loadTournamentHistory() {
             '<div class="tournament-card">' +
               '<div>' +
                 '<h4>' + (t.title || "Tournament") + '</h4>' +
-                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + (t.time || "Ended") + '</p>' +
+                '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + matchTime + '</p>' +
                 '<p class="muted">Status: <strong style="color:#f87171;">Ended</strong></p>' +
               '</div>' +
               '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#4c1d95;" onclick="showMatchResult(\'' + tDoc.id + '\')">Result 🏆</button>' +
@@ -589,6 +596,7 @@ function showMatchResult(tournamentId) {
     alert("Result load error: " + err.message);
   });
 }
+
 
 // ==========================================
 // 8. MANUAL UPI DEPOSIT (QR + UTR)
