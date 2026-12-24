@@ -382,6 +382,151 @@ function joinTournament(tournamentId, title, fee) {
     "Game Name: " + cleanGameName + "\n" +
     "ID Level: " + idLevel + "\n\nContinue karein?"
   )) return;
+// ==========================================
+// 4. TOURNAMENTS (ENTRY FEE BUTTON ₹X / FREE)
+// ==========================================
+function filterByGame(gameName) {
+  selectedGame = gameName;
+  loadTournaments();
+  const listEl = document.getElementById("tournaments-list");
+  if (listEl) listEl.scrollIntoView({ behavior: "smooth" });
+}
+
+function loadTournaments() {
+  if (unsubscribeTournaments) unsubscribeTournaments();
+  if (!currentUser) return;
+
+  db.collection("registrations")
+    .where("userId", "==", currentUser.uid)
+    .onSnapshot((regSnapshot) => {
+      joinedTournamentIds.clear();
+      regSnapshot.forEach((doc) => {
+        const data = doc.data();
+        if (data.tournamentId) joinedTournamentIds.add(data.tournamentId);
+      });
+
+      unsubscribeTournaments = db.collection("tournaments")
+        .orderBy("createdAt", "desc")
+        .onSnapshot((snapshot) => {
+          const list = document.getElementById("tournaments-list");
+          list.innerHTML = "";
+
+          let count = 0;
+          snapshot.forEach((doc) => {
+            const t = doc.data();
+
+            // 1. Ended match ko Home screen ki Upcoming list se hatayein
+            if ((t.status || "upcoming").toString().toLowerCase().trim() === "ended") return;
+
+            // 2. TDM card aur baaki Game cards ka sahi filter
+            if (selectedGame !== "ALL") {
+              if (selectedGame.toUpperCase() === "TDM") {
+                if ((t.type || "").toUpperCase() !== "TDM") return;
+              } else {
+                if (t.game !== selectedGame) return;
+              }
+            }
+
+            count++;
+            const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+            const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+            const perKill = t.perKill ?? 0;
+            const joinedCount = t.joinedCount || 0;
+            const maxSlots = t.maxSlots || t.totalSlots || t.slots || (t.teamSize ? t.teamSize * 2 : 100);
+            const matchTime = t.time || t.dateTime || "Soon";
+            const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+            const isJoined = joinedTournamentIds.has(doc.id);
+
+            const btnLabel = fee > 0 ? ("₹" + fee) : "FREE";
+            const actionButton = isJoined
+              ? '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem; background:#16a34a;" onclick="viewTournamentDetails(\'' + doc.id + '\')">View 👁️</button>'
+              : '<button class="btn-primary" style="width:auto; padding:8px 16px; font-size:0.85rem;" onclick="joinTournament(\'' + doc.id + '\', \'' + safeTitle + '\', ' + fee + ')">' + btnLabel + '</button>';
+
+            list.innerHTML +=
+              '<div class="tournament-card">' +
+                '<div>' +
+                  '<h4>' + (t.title || "Tournament") + '</h4>' +
+                  '<p class="muted">' + (t.game || "Game") + ' · Prize: ₹' + prize + ' · Kill: ₹' + perKill + '</p>' +
+                  '<p class="muted">⏰ ' + matchTime + ' · 👥 <strong style="color:#c084fc;">' + joinedCount + '/' + maxSlots + ' Joined</strong></p>' +
+                '</div>' +
+                actionButton +
+              '</div>';
+          });
+
+          if (count === 0) {
+            list.innerHTML = '<p class="muted">' + (selectedGame === "ALL" ? "Abhi koi live tournament nahi hai." : selectedGame + " ka abhi koi match nahi hai.") + '</p>';
+          }
+        });
+    });
+}
+
+function viewTournamentDetails(tournamentId) {
+  db.collection("tournaments").doc(tournamentId).get().then((doc) => {
+    if (!doc.exists) {
+      alert("Tournament details nahi mili.");
+      return;
+    }
+    const t = doc.data();
+    const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+    const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+    const perKill = t.perKill ?? 0;
+    const joinedCount = t.joinedCount || 0;
+    const maxSlots = t.maxSlots || t.totalSlots || t.slots || (t.teamSize ? t.teamSize * 2 : 100);
+    const matchTime = t.time || t.dateTime || "Soon";
+    const roomId = t.roomId || "Match se 15 min pehle aayega";
+    const roomPass = t.roomPassword || t.roomPass || "Match se 15 min pehle aayega";
+
+    alert(
+      "🏆 " + (t.title || "Tournament") + "\n" +
+      "🎮 Game: " + (t.game || "-") + "\n" +
+      "⏰ Time: " + matchTime + "\n" +
+      "👥 Joined: " + joinedCount + " / " + maxSlots + "\n" +
+      "💰 Entry Fee: ₹" + fee + "\n" +
+      "🏅 Prize Pool: ₹" + prize + "\n" +
+      "🔫 Per Kill: ₹" + perKill + "\n\n" +
+      "🔑 Room ID: " + roomId + "\n" +
+      "🔒 Password: " + roomPass
+    );
+  }).catch((err) => alert("Error: " + err.message));
+}
+
+function joinTournament(tournamentId, title, fee) {
+  if (!currentUser) return;
+  if (currentBalance < fee) {
+    alert("Aapke wallet mein kaafi balance nahi hai! Pehle paise add karein.");
+    showSection("wallet");
+    return;
+  }
+
+  const gameId = prompt(title + " join karne ke liye apni Game / BGMI ID (Character ID) daalein:");
+  if (!gameId || gameId.trim().length < 4) {
+    alert("Sahi Game / BGMI ID daalna zaroori hai!");
+    return;
+  }
+  const cleanGameId = gameId.trim();
+
+  const gameName = prompt("Apna Game Name (In-Game Name) daalein:");
+  if (!gameName || gameName.trim().length < 2) {
+    alert("Sahi Game Name daalna zaroori hai!");
+    return;
+  }
+  const cleanGameName = gameName.trim();
+
+  const levelInput = prompt("Apni Game ID ka Level daalein (Minimum Level 45):");
+  if (levelInput === null) return;
+  const idLevel = parseInt(levelInput.trim(), 10);
+
+  if (isNaN(idLevel) || idLevel < 45) {
+    alert("Maaf kijiye! Is tournament ko join karne ke liye ID Level kam se kam 45 hona chahiye.");
+    return;
+  }
+
+  if (!confirm(
+    title + " join karne ke liye ₹" + fee + " katenge.\n" +
+    "Game ID: " + cleanGameId + "\n" +
+    "Game Name: " + cleanGameName + "\n" +
+    "ID Level: " + idLevel + "\n\nContinue karein?"
+  )) return;
 
   const userRef = db.collection("users").doc(currentUser.uid);
   const regRef = db.collection("registrations").doc(tournamentId + "_" + currentUser.uid);
@@ -425,6 +570,7 @@ function joinTournament(tournamentId, title, fee) {
     });
   }).catch((err) => alert("Error: " + err.message));
 }
+
 
 // ==========================================
 // 5. WALLET PAYMENT & TRANSACTIONS
@@ -532,12 +678,16 @@ function loadTournamentHistory() {
       });
 
       const htmlItems = [];
+      const now = Date.now();
+      const sixHours = 6 * 60 * 60 * 1000;
+
       for (const tId of joinedIds) {
         const tDoc = await db.collection("tournaments").doc(tId).get();
         if (!tDoc.exists) continue;
         const t = tDoc.data();
         const status = (t.status || "upcoming").toString().toLowerCase().trim();
         const matchTime = t.time || t.dateTime || (status === "ended" ? "Ended" : "Soon");
+        const endedTime = t.endedAt && t.endedAt.toMillis ? t.endedAt.toMillis() : now;
 
         if (currentHistoryTab === "upcoming" && status !== "ended") {
           htmlItems.push(
@@ -553,12 +703,16 @@ function loadTournamentHistory() {
         }
 
         if (currentHistoryTab === "ended" && status === "ended") {
+          // 6 ghante baad history se apne aap hat jayega
+          if (now - endedTime > sixHours) continue;
+
+          const hoursLeft = Math.max(1, Math.ceil((sixHours - (now - endedTime)) / (60 * 60 * 1000)));
           htmlItems.push(
             '<div class="tournament-card">' +
               '<div>' +
                 '<h4>' + (t.title || "Tournament") + '</h4>' +
                 '<p class="muted">' + (t.game || "Game") + ' · ⏰ ' + matchTime + '</p>' +
-                '<p class="muted">Status: <strong style="color:#f87171;">Ended</strong></p>' +
+                '<p class="muted">Status: <strong style="color:#f87171;">Ended</strong> · <span style="color:#fbbf24;">' + hoursLeft + 'h baaki</span></p>' +
               '</div>' +
               '<button class="btn-primary" style="width:auto; padding:8px 14px; font-size:0.85rem; background:#4c1d95;" onclick="showMatchResult(\'' + tDoc.id + '\')">Result 🏆</button>' +
             '</div>'
@@ -604,8 +758,7 @@ function showMatchResult(tournamentId) {
     alert("Result load error: " + err.message);
   });
 }
-
-
+  
 // ==========================================
 // 8. MANUAL UPI DEPOSIT (QR + UTR)
 // ==========================================
