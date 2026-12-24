@@ -260,6 +260,8 @@ function loadTournaments() {
       joinedTournamentIds.clear();
       regSnapshot.forEach((doc) => {
         const data = doc.data();
+        if ((t.status || "upcoming").toString().toLowerCase().trim() === "ended") return;
+        
         if (data.tournamentId) joinedTournamentIds.add(data.tournamentId);
       });
 
