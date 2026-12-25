@@ -157,17 +157,93 @@
       </div>
     </section>
 
-    <!-- 3. Wallet Section (Manual UPI Deposit + Withdrawal) -->
-    <section id="wallet-section" class="section card" style="display:none;">
-      <h2>💰 Wallet &amp; Coins</h2>
-      <div class="balance-box">
-        <p class="muted">Available Balance</p>
-        <h3>₹<span id="wallet-balance">0</span></h3>
+    <!-- 3. Wallet Section (New My Wallet UI + Manual UPI Deposit & Withdrawal) -->
+    <section id="wallet-section" class="section" style="display:none; padding:14px;">
+      <!-- Top Bar -->
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">‹</button>
+        <h2 style="margin:0; font-size:20px; color:#fff;">My Wallet</h2>
       </div>
 
-      <!-- Add Money (Manual UPI QR + Direct Pay + UTR) -->
-      <div class="add-money-box" style="margin-top:14px;">
-        <h3 style="margin-bottom:6px;">➕ Add Money (UPI)</h3>
+      <!-- Total Balance Card -->
+      <div style="background:linear-gradient(135deg,#2e1a5e,#1a1033); border:1px solid #5b21b6; border-radius:16px; padding:18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div>
+          <div style="font-size:12px; color:#c4b5fd; letter-spacing:1px;">TOTAL BALANCE</div>
+          <div style="font-size:32px; font-weight:800; color:#fff; margin-top:4px;">₹<span id="wallet-balance">0.0</span></div>
+        </div>
+        <button onclick="toggleWalletPanel('tx-panel')" style="background:#0f0a1f; color:#e2e8f0; border:1px solid #4c1d95; padding:10px 14px; border-radius:10px; font-size:13px; font-weight:600; cursor:pointer;">
+          🛒 Transactions ›
+        </button>
+      </div>
+
+      <!-- Breakdown Card -->
+      <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:16px; padding:6px 14px; margin-bottom:14px;">
+        <!-- Deposited -->
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #261b47;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; background:#312e81; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">📥</div>
+            <div>
+              <div style="font-size:13px; color:#94a3b8;">Deposited</div>
+              <div style="font-size:18px; font-weight:700; color:#fff;">₹<span id="wallet-deposited">0.0</span></div>
+            </div>
+          </div>
+          <button onclick="toggleWalletPanel('add-coins-panel')" style="background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;">
+            + Add Coins ›
+          </button>
+        </div>
+
+        <!-- Winning -->
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #261b47;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; background:#3b2d6b; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">📤</div>
+            <div>
+              <div style="font-size:13px; color:#94a3b8;">Winning</div>
+              <div style="font-size:18px; font-weight:700; color:#fff;">₹<span id="wallet-winning">0.0</span></div>
+            </div>
+          </div>
+          <button onclick="toggleWalletPanel('withdraw-panel')" style="background:#1e1b4b; color:#fff; border:1px solid #6d28d9; padding:10px 16px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;">
+            ^ Withdraw ›
+          </button>
+        </div>
+
+        <!-- Earnings -->
+        <div onclick="toggleWalletPanel('tx-panel')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #261b47; cursor:pointer;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; background:#422006; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">⭐</div>
+            <div>
+              <div style="font-size:13px; color:#94a3b8;">Earnings</div>
+              <div style="font-size:18px; font-weight:700; color:#fff;">₹<span id="wallet-earnings">0</span></div>
+            </div>
+          </div>
+          <span style="color:#64748b; font-size:18px;">›</span>
+        </div>
+
+        <!-- Payouts -->
+        <div onclick="toggleWalletPanel('tx-panel')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; cursor:pointer;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:42px; height:42px; background:#064e3b; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">🏅</div>
+            <div>
+              <div style="font-size:13px; color:#94a3b8;">PAYOUTS</div>
+              <div style="font-size:18px; font-weight:700; color:#fff;">₹<span id="wallet-payouts">0</span></div>
+            </div>
+          </div>
+          <span style="color:#64748b; font-size:18px;">›</span>
+        </div>
+      </div>
+
+      <!-- Info Banner -->
+      <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:16px; padding:14px 16px; display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+        <div style="font-size:26px;">🛡️</div>
+        <div style="font-size:13px; line-height:1.45;">
+          <div style="color:#94a3b8;">Only winnings can be redeemed.</div>
+          <div style="color:#fff; font-weight:700;">Fast Withdrawals, Processed Within</div>
+          <div style="color:#a78bfa; font-weight:700;">12 Hours!</div>
+        </div>
+      </div>
+
+      <!-- + Add Coins (Manual UPI QR + Direct Pay + UTR) -->
+      <div id="add-coins-panel" class="card" style="display:none; margin-bottom:14px;">
+        <h3 style="margin-top:0; margin-bottom:6px;">➕ Add Coins (UPI)</h3>
         <p class="muted" style="font-size:13px; margin-bottom:10px;">
           Amount daal kar PhonePe, Paytm, GPay ya Navi se pay karein, phir 12-digit UTR submit karein.
         </p>
@@ -187,11 +263,11 @@
         <button class="btn-purple-glow" onclick="submitDepositRequest()">Submit Payment Request ✅</button>
       </div>
 
-      <!-- Withdraw Money (Manual UPI Withdrawal) -->
-      <div class="withdraw-money-box" style="margin-top:20px; padding-top:16px; border-top:1px solid #3b0764;">
-        <h3 style="margin-bottom:6px;">💸 Withdraw Money (UPI)</h3>
+      <!-- Withdraw Panel (Only Winnings) -->
+      <div id="withdraw-panel" class="card" style="display:none; margin-bottom:14px;">
+        <h3 style="margin-top:0; margin-bottom:6px;">💸 Withdraw Winnings (UPI)</h3>
         <p class="muted" style="font-size:13px; margin-bottom:10px;">
-          Minimum withdrawal ₹50 hai. Apni UPI ID daal kar request bhejein.
+          Sirf <strong>Winning</strong> balance withdraw kar sakte hain (Min ₹50).
         </p>
 
         <input type="number" id="withdrawAmount" placeholder="Amount daalein (Min ₹50)" min="50" />
@@ -201,9 +277,12 @@
         </button>
       </div>
 
-      <h4 style="margin-top:18px;">Recent Transactions</h4>
-      <div id="transaction-list" class="list">
-        <p class="muted">Abhi koi transaction nahi hai.</p>
+      <!-- Transactions Panel -->
+      <div id="tx-panel" class="card" style="display:none;">
+        <h3 style="margin-top:0;">📜 Recent Transactions</h3>
+        <div id="transaction-list" class="list">
+          <p class="muted">Abhi koi transaction nahi hai.</p>
+        </div>
       </div>
     </section>
 
@@ -241,6 +320,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=23"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>
