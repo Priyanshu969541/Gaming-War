@@ -56,22 +56,21 @@
   <!-- Main App Container -->
   <main class="container">
 
-    <!-- 1. Login / Signup Section -->
-    <section id="auth-section">
-      <div class="login-box">
-        <div class="crown-logo">👑</div>
-        <h2 class="brand-title">GAMING <span>WAR</span></h2>
-        <p class="tagline">Play • Compete • Win</p>
-        <input type="text" id="auth-name" placeholder="Your Name (Signup ke liye)" style="display:none;" />
-        <input type="email" id="auth-email" placeholder="✉️ Email Address" />
-        <input type="password" id="auth-password" placeholder="🔒 Password" />
-        <button class="btn-purple-glow" id="btn-auth-submit" onclick="handleAuth()">Login Now ⚡</button>
-        <p class="switch-text">
-          <span id="auth-toggle-msg">Don't have an account?</span>
-          <a href="#" onclick="toggleAuthMode(); return false;">Create Account</a>
-        </p>
-      </div>
-    </section>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+  <input type="text" id="signup-first-name" placeholder="First Name" required />
+  <input type="text" id="signup-last-name" placeholder="Last Name" required />
+</div>
+<input type="text" id="signup-username" placeholder="Username *" required />
+<input type="email" id="signup-email" placeholder="Email Address" required />
+<input type="tel" id="signup-mobile" placeholder="10-Digit Mobile Number" maxlength="10" required />
+<input type="date" id="signup-dob" required />
+<div style="display:flex; gap:16px; align-items:center; color:#e2e8f0; font-size:14px; margin:6px 0;">
+  <span>Gender:</span>
+  <label><input type="radio" name="signup-gender" value="Male" checked /> Male</label>
+  <label><input type="radio" name="signup-gender" value="Female" /> Female</label>
+</div>
+<input type="password" id="signup-password" placeholder="Password" required />
+    
 
     <!-- 2. Home Section -->
     <section id="home-section" class="section" style="display:none;">
