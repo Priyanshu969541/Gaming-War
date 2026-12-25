@@ -34,6 +34,7 @@
 
     <div class="drawer-menu">
       <button onclick="showSection('profile'); toggleDrawer();">👤 My Profile <span>›</span></button>
+      <button onclick="showSection('leaderboard'); loadLeaderboard('overall'); toggleDrawer();">🏅 Leaderboard (Top 20) <span>›</span></button>
       <button onclick="showSection('wallet'); toggleDrawer();">💰 Wallet &amp; Coins <span>›</span></button>
       <button onclick="alert('Abhi koi nayi notification nahi hai!')">🔔 Notifications <span class="notif-dot">3</span></button>
       <button onclick="openTournamentHistory(); toggleDrawer();">🏆 Tournament History <span>›</span></button>
@@ -56,21 +57,45 @@
   <!-- Main App Container -->
   <main class="container">
 
-<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-  <input type="text" id="signup-first-name" placeholder="First Name" required />
-  <input type="text" id="signup-last-name" placeholder="Last Name" required />
-</div>
-<input type="text" id="signup-username" placeholder="Username *" required />
-<input type="email" id="signup-email" placeholder="Email Address" required />
-<input type="tel" id="signup-mobile" placeholder="10-Digit Mobile Number" maxlength="10" required />
-<input type="date" id="signup-dob" required />
-<div style="display:flex; gap:16px; align-items:center; color:#e2e8f0; font-size:14px; margin:6px 0;">
-  <span>Gender:</span>
-  <label><input type="radio" name="signup-gender" value="Male" checked /> Male</label>
-  <label><input type="radio" name="signup-gender" value="Female" /> Female</label>
-</div>
-<input type="password" id="signup-password" placeholder="Password" required />
-    
+    <!-- 1. Auth Section (Login / Extended Signup) -->
+    <section id="auth-section" class="section card" style="margin-top:20px;">
+      <div style="text-align:center; margin-bottom:14px;">
+        <h2 style="margin:0; color:#fff;">GAMING <span style="color:#a855f7;">WAR</span></h2>
+        <p class="muted" style="font-size:13px; margin:4px 0 0;">Play • Compete • Win</p>
+      </div>
+
+      <!-- Login / Signup Toggle Tabs -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <button id="auth-tab-login" onclick="switchAuthTab('login')" style="background:#7c3aed; color:#fff; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">Login</button>
+        <button id="auth-tab-signup" onclick="switchAuthTab('signup')" style="background:#1e1b4b; color:#94a3b8; border:1px solid #3b2d6b; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer;">Sign Up</button>
+      </div>
+
+      <!-- Login Box -->
+      <div id="login-form-box">
+        <input type="email" id="login-email" placeholder="Email Address" required />
+        <input type="password" id="login-password" placeholder="Password" required />
+        <button class="btn-purple-glow" style="width:100%; margin-top:8px;" onclick="loginUser()">LOGIN</button>
+      </div>
+
+      <!-- Signup Box -->
+      <div id="signup-form-box" style="display:none;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input type="text" id="signup-first-name" placeholder="First Name" required />
+          <input type="text" id="signup-last-name" placeholder="Last Name" required />
+        </div>
+        <input type="text" id="signup-username" placeholder="Username *" required />
+        <input type="email" id="signup-email" placeholder="Email Address" required />
+        <input type="tel" id="signup-mobile" placeholder="10-Digit Mobile Number" maxlength="10" required />
+        <input type="date" id="signup-dob" required />
+        <div style="display:flex; gap:16px; align-items:center; color:#e2e8f0; font-size:14px; margin:6px 0;">
+          <span>Gender:</span>
+          <label><input type="radio" name="signup-gender" value="Male" checked /> Male</label>
+          <label><input type="radio" name="signup-gender" value="Female" /> Female</label>
+        </div>
+        <input type="password" id="signup-password" placeholder="Password" required />
+        <button class="btn-purple-glow" style="width:100%; margin-top:8px;" onclick="signupUser()">CREATE ACCOUNT</button>
+      </div>
+    </section>
 
     <!-- 2. Home Section -->
     <section id="home-section" class="section" style="display:none;">
@@ -110,11 +135,9 @@
         </div>
       </div>
 
-      <!-- Auto-Swipe Banner Slider (Har 6 sec) -->
+      <!-- Auto-Swipe Banner Slider -->
       <div class="big-tournament-banner" id="home-banner-box" style="position:relative; overflow:hidden; min-height:150px;">
         <div id="banner-slides" style="position:absolute; inset:0; width:100%; height:100%; z-index:0;"></div>
-
-        <!-- Default fallback (jab koi banner upload na ho) -->
         <div id="default-banner-content" style="display:flex; align-items:center; width:100%; position:relative; z-index:1;">
           <div class="trophy-glow">🏆</div>
           <div class="banner-text">
@@ -123,8 +146,6 @@
             <button class="btn-purple-glow small" onclick="filterByGame('ALL')">Join Now ›</button>
           </div>
         </div>
-
-        <!-- Slider Dots -->
         <div id="banner-dots" style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:2;"></div>
       </div>
 
@@ -139,11 +160,11 @@
         <div class="game-tile ff-tile" onclick="filterByGame('Free Fire')">
           <div class="tile-overlay">Free Fire</div>
         </div>
-        <div class="game-tile mc-tile" onclick="filterByGame('Minecraft')">
-          <div class="tile-overlay">Minecraft</div>
+        <div class="game-tile mc-tile" onclick="filterByGame('TDM')">
+          <div class="tile-overlay">BGMI TDM</div>
         </div>
-        <div class="game-tile coc-tile" onclick="filterByGame('Clash of Clans')">
-          <div class="tile-overlay">Clash of Clans</div>
+        <div class="game-tile coc-tile" onclick="filterByGame('Ludo King')">
+          <div class="tile-overlay">Ludo King</div>
         </div>
       </div>
 
@@ -156,15 +177,13 @@
       </div>
     </section>
 
-    <!-- 3. Wallet Section (New My Wallet UI + Manual UPI Deposit & Withdrawal) -->
+    <!-- 3. Wallet Section -->
     <section id="wallet-section" class="section" style="display:none; padding:14px;">
-      <!-- Top Bar -->
       <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
         <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">‹</button>
         <h2 style="margin:0; font-size:20px; color:#fff;">My Wallet</h2>
       </div>
 
-      <!-- Total Balance Card -->
       <div style="background:linear-gradient(135deg,#2e1a5e,#1a1033); border:1px solid #5b21b6; border-radius:16px; padding:18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <div>
           <div style="font-size:12px; color:#c4b5fd; letter-spacing:1px;">TOTAL BALANCE</div>
@@ -175,9 +194,7 @@
         </button>
       </div>
 
-      <!-- Breakdown Card -->
       <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:16px; padding:6px 14px; margin-bottom:14px;">
-        <!-- Deposited -->
         <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #261b47;">
           <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:42px; height:42px; background:#312e81; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">📥</div>
@@ -186,12 +203,9 @@
               <div style="font-size:18px; font-weight:700; color:#fff;">₹<span id="wallet-deposited">0.0</span></div>
             </div>
           </div>
-          <button onclick="toggleWalletPanel('add-coins-panel')" style="background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;">
-            + Add Coins ›
-          </button>
+          <button onclick="toggleWalletPanel('add-coins-panel')" style="background:#10b981; color:#fff; border:none; padding:10px 16px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;">+ Add Coins ›</button>
         </div>
 
-        <!-- Winning -->
         <div style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #261b47;">
           <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:42px; height:42px; background:#3b2d6b; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">📤</div>
@@ -200,12 +214,9 @@
               <div style="font-size:18px; font-weight:700; color:#fff;">₹<span id="wallet-winning">0.0</span></div>
             </div>
           </div>
-          <button onclick="toggleWalletPanel('withdraw-panel')" style="background:#1e1b4b; color:#fff; border:1px solid #6d28d9; padding:10px 16px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;">
-            ^ Withdraw ›
-          </button>
+          <button onclick="toggleWalletPanel('withdraw-panel')" style="background:#1e1b4b; color:#fff; border:1px solid #6d28d9; padding:10px 16px; border-radius:999px; font-weight:700; font-size:13px; cursor:pointer;">^ Withdraw ›</button>
         </div>
 
-        <!-- Earnings -->
         <div onclick="toggleWalletPanel('tx-panel')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; border-bottom:1px solid #261b47; cursor:pointer;">
           <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:42px; height:42px; background:#422006; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">⭐</div>
@@ -217,7 +228,6 @@
           <span style="color:#64748b; font-size:18px;">›</span>
         </div>
 
-        <!-- Payouts -->
         <div onclick="toggleWalletPanel('tx-panel')" style="display:flex; justify-content:space-between; align-items:center; padding:14px 0; cursor:pointer;">
           <div style="display:flex; align-items:center; gap:12px;">
             <div style="width:42px; height:42px; background:#064e3b; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px;">🏅</div>
@@ -230,53 +240,25 @@
         </div>
       </div>
 
-      <!-- Info Banner -->
-      <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:16px; padding:14px 16px; display:flex; align-items:center; gap:12px; margin-bottom:14px;">
-        <div style="font-size:26px;">🛡️</div>
-        <div style="font-size:13px; line-height:1.45;">
-          <div style="color:#94a3b8;">Only winnings can be redeemed.</div>
-          <div style="color:#fff; font-weight:700;">Fast Withdrawals, Processed Within</div>
-          <div style="color:#a78bfa; font-weight:700;">12 Hours!</div>
-        </div>
-      </div>
-
-      <!-- + Add Coins (Manual UPI QR + Direct Pay + UTR) -->
       <div id="add-coins-panel" class="card" style="display:none; margin-bottom:14px;">
         <h3 style="margin-top:0; margin-bottom:6px;">➕ Add Coins (UPI)</h3>
-        <p class="muted" style="font-size:13px; margin-bottom:10px;">
-          Amount daal kar PhonePe, Paytm, GPay ya Navi se pay karein, phir 12-digit UTR submit karein.
-        </p>
-
         <input type="number" id="d-amount" placeholder="Amount daalein (Min ₹10)" min="10" />
-        <button class="btn-purple-glow" style="background:#5f259f; margin-bottom:12px;" onclick="payViaUPI()">
-          Pay via PhonePe / Paytm / Navi ⚡
-        </button>
-
+        <button class="btn-purple-glow" style="background:#5f259f; margin-bottom:12px;" onclick="payViaUPI()">Pay via PhonePe / Paytm / Navi ⚡</button>
         <div style="text-align:center; margin:12px 0;">
-          <p class="muted" style="font-size:12px; margin-bottom:6px;">Ya QR Code scan karein:</p>
           <img src="qr-code.png" alt="UPI QR Code" style="width:160px; border-radius:10px; background:#fff; padding:6px;" />
           <p style="margin-top:8px; font-size:13px;">UPI ID: <strong style="color:#38bdf8;">mrpriyanshu9836@nyes</strong></p>
         </div>
-
         <input type="text" id="d-utr" placeholder="Payment ke baad 12-digit UTR daalein" maxlength="12" />
         <button class="btn-purple-glow" onclick="submitDepositRequest()">Submit Payment Request ✅</button>
       </div>
 
-      <!-- Withdraw Panel (Only Winnings) -->
       <div id="withdraw-panel" class="card" style="display:none; margin-bottom:14px;">
         <h3 style="margin-top:0; margin-bottom:6px;">💸 Withdraw Winnings (UPI)</h3>
-        <p class="muted" style="font-size:13px; margin-bottom:10px;">
-          Sirf <strong>Winning</strong> balance withdraw kar sakte hain (Min ₹50).
-        </p>
-
         <input type="number" id="withdrawAmount" placeholder="Amount daalein (Min ₹50)" min="50" />
         <input type="text" id="withdrawUpi" placeholder="Apni UPI ID daalein (e.g. name@ybl)" />
-        <button class="btn-purple-glow" style="background:linear-gradient(135deg,#db2777,#9333ea);" onclick="submitWithdrawRequest()">
-          Submit Withdrawal Request 💸
-        </button>
+        <button class="btn-purple-glow" style="background:linear-gradient(135deg,#db2777,#9333ea);" onclick="submitWithdrawRequest()">Submit Withdrawal Request 💸</button>
       </div>
 
-      <!-- Transactions Panel -->
       <div id="tx-panel" class="card" style="display:none;">
         <h3 style="margin-top:0;">📜 Recent Transactions</h3>
         <div id="transaction-list" class="list">
@@ -285,13 +267,49 @@
       </div>
     </section>
 
-    <!-- 4. Profile Section -->
-    <section id="profile-section" class="section card" style="display:none;">
-      <h2>👤 My Profile</h2>
-      <p><strong>Name:</strong> <span id="profile-name">-</span></p>
-      <p><strong>Email:</strong> <span id="profile-email">-</span></p>
-      <button class="btn-purple-glow" style="margin-top:12px;" onclick="copyReferralLink()">🔗 Copy Referral Link</button>
-      <button class="btn-danger" style="margin-top:10px;" onclick="logoutUser()">Logout</button>
+    <!-- 4. Profile Section (Photo Upload + Edit Profile + Reset Password) -->
+    <section id="profile-section" class="section card" style="display:none; padding-bottom:80px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
+        <h2 style="margin:0;">My Profile</h2>
+      </div>
+
+      <div style="text-align:center; margin-bottom:16px;">
+        <div style="position:relative; display:inline-block;">
+          <img id="profile-avatar-img" src="https://via.placeholder.com/100" alt="Profile"
+            style="width:96px; height:96px; border-radius:50%; object-fit:cover; border:3px solid #7c3aed; cursor:pointer;"
+            onclick="document.getElementById('profile-photo-input').click()" />
+          <span onclick="document.getElementById('profile-photo-input').click()"
+            style="position:absolute; bottom:2px; right:2px; background:#7c3aed; color:#fff; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer;">✏️</span>
+        </div>
+        <input type="file" id="profile-photo-input" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)" />
+        <div id="photo-upload-status" style="font-size:12px; color:#34d399; margin-top:4px;"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <input type="text" id="prof-first-name" placeholder="First Name" />
+        <input type="text" id="prof-last-name" placeholder="Last Name" />
+      </div>
+      <input type="text" id="prof-username" placeholder="Username *" />
+      <input type="email" id="prof-email" placeholder="Email Address" disabled />
+      <input type="tel" id="prof-mobile" placeholder="10-Digit Mobile Number" maxlength="10" />
+      <input type="date" id="prof-dob" />
+      <div style="display:flex; gap:16px; align-items:center; color:#e2e8f0; font-size:14px; margin:6px 0;">
+        <span>Gender:</span>
+        <label><input type="radio" name="prof-gender" value="Male" /> Male</label>
+        <label><input type="radio" name="prof-gender" value="Female" /> Female</label>
+      </div>
+      <button onclick="updateUserProfile()" style="width:100%; background:#10b981; color:#fff; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:8px;">UPDATE PROFILE</button>
+
+      <div style="margin-top:20px; border-top:1px solid #2e1a5e; padding-top:14px;">
+        <h4 style="color:#fff; margin:0 0 10px;">Reset Password</h4>
+        <input type="password" id="prof-old-password" placeholder="Old Password" />
+        <input type="password" id="prof-new-password" placeholder="New Password" />
+        <button onclick="changeUserPassword()" style="width:100%; background:#7c3aed; color:#fff; border:none; padding:10px; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:6px;">CHANGE PASSWORD</button>
+      </div>
+
+      <button class="btn-purple-glow" style="margin-top:14px; width:100%;" onclick="copyReferralLink()">🔗 Copy Referral Link</button>
+      <button class="btn-danger" style="margin-top:10px; width:100%;" onclick="logoutUser()">Logout</button>
     </section>
 
     <!-- 5. Tournament History Section -->
@@ -308,7 +326,6 @@
 
     <!-- 6. Game Tournaments Page (ONGOING / UPCOMING / RESULTS) -->
     <section id="game-tournaments-section" class="section" style="display:none; padding-bottom:80px;">
-      <!-- Top Bar -->
       <div style="display:flex; align-items:center; justify-content:space-between; background:#090612; padding:12px 14px; border-bottom:1px solid #2e1a5e;">
         <div style="display:flex; align-items:center; gap:10px;">
           <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
@@ -319,16 +336,145 @@
         </div>
       </div>
 
-      <!-- 3 Tabs: ONGOING / UPCOMING / RESULTS -->
       <div style="display:grid; grid-template-columns:1fr 1fr 1fr; background:#0f0a1f; border-bottom:1px solid #2e1a5e;">
         <button id="gt-tab-ongoing" onclick="switchGameTab('ongoing')" style="background:none; border:none; color:#94a3b8; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid transparent;">ONGOING</button>
         <button id="gt-tab-upcoming" onclick="switchGameTab('upcoming')" style="background:none; border:none; color:#fff; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid #a855f7;">UPCOMING</button>
         <button id="gt-tab-results" onclick="switchGameTab('results')" style="background:none; border:none; color:#94a3b8; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid transparent;">RESULTS</button>
       </div>
 
-      <!-- Match Cards Container -->
       <div id="gt-matches-list" style="padding:14px; display:flex; flex-direction:column; gap:14px;">
         <p class="muted" style="text-align:center;">Loading matches...</p>
+      </div>
+    </section>
+
+    <!-- 7. Match Details Page (DESCRIPTION / JOINED MEMBER) -->
+    <section id="match-detail-section" class="section" style="display:none; padding-bottom:80px; background:#090612; min-height:100vh;">
+      <div style="display:flex; align-items:center; gap:10px; background:#090612; padding:12px 14px; border-bottom:1px solid #2e1a5e; position:sticky; top:0; z-index:10;">
+        <button onclick="showSection('game-tournaments')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
+        <h3 id="md-top-title" style="margin:0; color:#fff; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Match Details</h3>
+      </div>
+
+      <div id="md-banner-box" style="width:100%; height:190px; background:linear-gradient(135deg,#4c1d95,#be185d); display:flex; align-items:center; justify-content:center; font-size:36px; overflow:hidden;">
+        <img id="md-banner-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;" />
+        <span id="md-banner-fallback">🏆</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; background:#0f0a1f; border-bottom:1px solid #2e1a5e;">
+        <button id="md-tab-desc" onclick="switchDetailTab('desc')" style="background:none; border:none; color:#fff; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid #10b981;">DESCRIPTION</button>
+        <button id="md-tab-players" onclick="switchDetailTab('players')" style="background:none; border:none; color:#94a3b8; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid transparent;">JOINED MEMBER</button>
+      </div>
+
+      <div id="md-panel-desc" style="padding:14px;">
+        <h3 id="md-title" style="margin:0 0 12px; color:#34d399; font-size:17px; line-height:1.35;">Tournament Title</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:13px;">Team : <strong id="md-team" style="color:#fff;">Solo</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:13px;">Entry Fee 🪙 : <strong id="md-fee" style="color:#fbbf24;">0</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:13px;">Match Type : <strong id="md-type" style="color:#fff;">PAID</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:13px;">Map : <strong id="md-map" style="color:#fff;">Classic</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 12px; border-radius:8px; font-size:13px;">Match Schedule : <strong id="md-time" style="color:#fff;">Soon</strong></span>
+        </div>
+
+        <h4 style="color:#34d399; margin:16px 0 8px; font-size:15px;">Prize Details</h4>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:8px 14px; border-radius:8px; font-size:14px;">Winning Prize : <strong id="md-prize" style="color:#34d399;">₹0</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:8px 14px; border-radius:8px; font-size:14px;">Per Kill : <strong id="md-kill" style="color:#38bdf8;">₹0</strong></span>
+        </div>
+
+        <h4 style="color:#34d399; margin:16px 0 8px; font-size:15px;">About this Match</h4>
+        <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:12px; padding:14px; color:#cbd5e1; font-size:13px; line-height:1.6;">
+          <div id="md-rules-title" style="color:#fff; font-weight:800; font-size:14px; margin-bottom:8px;">RULES &amp; REGULATIONS</div>
+          <ul id="md-rules-list" style="margin:0; padding-left:18px;"></ul>
+        </div>
+      </div>
+
+      <div id="md-panel-players" style="display:none; padding:14px;">
+        <div id="md-players-list" style="display:flex; flex-direction:column; gap:8px;">
+          <p class="muted" style="text-align:center;">Loading players...</p>
+        </div>
+      </div>
+
+      <div style="position:fixed; bottom:62px; left:0; right:0; padding:10px 14px; background:#090612; border-top:1px solid #2e1a5e; z-index:20;">
+        <button id="md-action-btn" style="width:100%; background:#7c3aed; color:#fff; border:none; padding:13px; border-radius:10px; font-weight:800; font-size:15px; cursor:pointer; letter-spacing:0.5px;">JOIN NOW</button>
+      </div>
+    </section>
+
+    <!-- 8. Leaderboard Section (Top 20 High Winning Players) -->
+    <section id="leaderboard-section" class="section" style="display:none; padding:14px 14px 90px; background:#090612; min-height:100vh;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+        <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
+        <h3 style="margin:0; color:#fff;">Top Players - Leaderboard</h3>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:16px;">
+        <button id="lb-tab-overall" onclick="loadLeaderboard('overall')" style="background:#7c3aed; color:#fff; border:none; padding:8px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">OVERALL</button>
+        <button id="lb-tab-monthly" onclick="loadLeaderboard('monthly')" style="background:#140e24; color:#94a3b8; border:1px solid #3b2d6b; padding:8px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">MONTHLY</button>
+        <button id="lb-tab-weekly" onclick="loadLeaderboard('weekly')" style="background:#140e24; color:#94a3b8; border:1px solid #3b2d6b; padding:8px; border-radius:8px; font-weight:bold; font-size:12px; cursor:pointer;">WEEKLY</button>
+      </div>
+
+      <div id="lb-podium" style="display:flex; align-items:flex-end; justify-content:space-around; margin-bottom:20px; text-align:center;"></div>
+
+      <div style="display:flex; justify-content:space-between; color:#94a3b8; font-size:12px; font-weight:bold; padding:0 10px 6px;">
+        <span>RANK &amp; PLAYER</span>
+        <span>WINNINGS</span>
+      </div>
+      <div id="lb-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div id="lb-your-rank" style="position:fixed; bottom:62px; left:0; right:0; background:#1e1438; border-top:2px solid #fbbf24; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; z-index:20;">
+        <span style="color:#fbbf24; font-weight:bold;">Your Rank: --</span>
+        <span style="color:#fff; font-weight:bold;">₹0</span>
+      </div>
+    </section>
+
+    <!-- 9. Match Result Section (Public - Koi bhi user dekh sakta hai) -->
+    <section id="match-result-section" class="section" style="display:none; padding-bottom:80px; background:#090612; min-height:100vh;">
+      <div style="display:flex; align-items:center; gap:10px; background:#090612; padding:12px 14px; border-bottom:1px solid #2e1a5e; position:sticky; top:0; z-index:10;">
+        <button onclick="showSection('game-tournaments')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
+        <h3 style="margin:0; color:#fff; font-size:16px;">Match Result</h3>
+      </div>
+
+      <div id="mr-banner-box" style="width:100%; height:170px; background:linear-gradient(135deg,#4c1d95,#be185d); display:flex; align-items:center; justify-content:center; font-size:32px; overflow:hidden;">
+        <img id="mr-banner-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;" />
+        <span id="mr-banner-fallback">🏆</span>
+      </div>
+
+      <div style="padding:14px;">
+        <h3 id="mr-title" style="margin:0 0 10px; color:#34d399; font-size:17px;">Match Title</h3>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 10px; border-radius:8px; font-size:12px;">Organised on: <strong id="mr-time">-</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 10px; border-radius:8px; font-size:12px;">Winning Prize: <strong id="mr-prize" style="color:#34d399;">₹0</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 10px; border-radius:8px; font-size:12px;">Per Kill: <strong id="mr-kill" style="color:#38bdf8;">₹0</strong></span>
+          <span style="background:#140e24; border:1px solid #3b2d6b; color:#e2e8f0; padding:6px 10px; border-radius:8px; font-size:12px;">Entry Fee: <strong id="mr-fee" style="color:#fbbf24;">₹0</strong></span>
+        </div>
+
+        <div style="background:#140e24; border:1px solid #10b981; border-radius:10px; overflow:hidden; margin-bottom:16px;">
+          <div style="background:#10b981; color:#fff; text-align:center; padding:8px; font-weight:bold;">🏆 Winner</div>
+          <table style="width:100%; border-collapse:collapse; text-align:center; font-size:13px; color:#e2e8f0;">
+            <thead>
+              <tr style="background:#1e293b; color:#94a3b8;">
+                <th style="padding:8px;">#</th>
+                <th style="padding:8px; text-align:left;">Player Name</th>
+                <th style="padding:8px;">Kills</th>
+                <th style="padding:8px;">Winning</th>
+              </tr>
+            </thead>
+            <tbody id="mr-winner-body"></tbody>
+          </table>
+        </div>
+
+        <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:10px; overflow:hidden;">
+          <div style="background:#34d399; color:#090612; text-align:center; padding:8px; font-weight:bold;">Match Result</div>
+          <table style="width:100%; border-collapse:collapse; text-align:center; font-size:13px; color:#e2e8f0;">
+            <thead>
+              <tr style="background:#1e293b; color:#94a3b8;">
+                <th style="padding:8px;">#</th>
+                <th style="padding:8px; text-align:left;">Player Name</th>
+                <th style="padding:8px;">Kills</th>
+                <th style="padding:8px;">Winning</th>
+              </tr>
+            </thead>
+            <tbody id="mr-all-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -337,14 +483,14 @@
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
     <button class="active" onclick="showSection('home')"><span>🏠</span>Home</button>
     <button onclick="showSection('home'); filterByGame('ALL');"><span>🏆</span>Tournament</button>
+    <button onclick="showSection('leaderboard'); loadLeaderboard('overall');"><span>🏅</span>Top 20</button>
     <button onclick="openYouTubeLive()"><span>▶️</span>YouTube</button>
-    <button onclick="alert('Daily Rewards section jald hi aa raha hai!')"><span>🎁</span>Rewards</button>
     <button onclick="toggleDrawer()"><span>👤</span>Profile</button>
   </nav>
 
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=30"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
