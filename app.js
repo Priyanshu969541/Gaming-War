@@ -238,13 +238,153 @@ function toggleWalletPanel(panelId) {
 // ==========================================
 // 4. TOURNAMENTS (ENTRY FEE BUTTON ₹X / FREE)
 // ==========================================
+let currentGameTab = "upcoming";
+
 function filterByGame(gameName) {
   selectedGame = gameName;
-  loadTournaments();
-  const listEl = document.getElementById("tournaments-list");
-  if (listEl) listEl.scrollIntoView({ behavior: "smooth" });
+  const titleEl = document.getElementById("gt-page-title");
+  if (titleEl) {
+    titleEl.innerText = gameName === "ALL" ? "All Tournaments" : gameName;
+  }
+  const balEl = document.getElementById("gt-header-balance");
+  if (balEl) balEl.innerText = Number(currentBalance || 0).toFixed(1);
+
+  showSection("game-tournaments");
+  switchGameTab("upcoming");
 }
 
+function switchGameTab(tab) {
+  currentGameTab = tab;
+  ["ongoing", "upcoming", "results"].forEach((t) => {
+    const btn = document.getElementById("gt-tab-" + t);
+    if (!btn) return;
+    if (t === tab) {
+      btn.style.color = "#fff";
+      btn.style.borderBottom = "3px solid #a855f7";
+    } else {
+      btn.style.color = "#94a3b8";
+      btn.style.borderBottom = "3px solid transparent";
+    }
+  });
+  loadGamePageMatches();
+}
+
+function loadGamePageMatches() {
+  const listEl = document.getElementById("gt-matches-list");
+  if (!listEl || !currentUser) return;
+  listEl.innerHTML = '<p class="muted" style="text-align:center;">Loading matches...</p>';
+
+  db.collection("registrations")
+    .where("userId", "==", currentUser.uid)
+    .get()
+    .then((regSnap) => {
+      joinedTournamentIds.clear();
+      regSnap.forEach((doc) => {
+        const d = doc.data();
+        if (d.tournamentId) joinedTournamentIds.add(d.tournamentId);
+      });
+
+      db.collection("tournaments")
+        .orderBy("createdAt", "desc")
+        .get()
+        .then((snapshot) => {
+          let html = "";
+          let count = 0;
+
+          snapshot.forEach((doc) => {
+            const t = doc.data();
+
+            // Game filter
+            if (selectedGame !== "ALL") {
+              if (selectedGame.toUpperCase() === "TDM") {
+                if ((t.type || "").toUpperCase() !== "TDM") return;
+              } else {
+                if (t.game !== selectedGame) return;
+              }
+            }
+
+            // Tab filter (ongoing / upcoming / results)
+            const status = (t.status || "upcoming").toString().toLowerCase().trim();
+            if (currentGameTab === "upcoming" && status !== "upcoming") return;
+            if (currentGameTab === "ongoing" && status !== "ongoing") return;
+            if (currentGameTab === "results" && status !== "ended") return;
+
+            count++;
+            const fee = (t.fee !== undefined ? t.fee : t.entryFee) ?? 0;
+            const prize = (t.prize !== undefined ? t.prize : t.prizePool) ?? 0;
+            const perKill = t.perKill ?? 0;
+            const joinedCount = Number(t.joinedCount || 0);
+            const maxSlots = Number(t.maxSlots || t.totalSlots || t.slots || (t.teamSize ? t.teamSize * 2 : 48));
+            const percent = Math.min(100, Math.round((joinedCount / maxSlots) * 100));
+            const matchTime = t.time || t.dateTime || "Soon";
+            const safeTitle = (t.title || "Tournament").replace(/'/g, "\\'");
+            const isJoined = joinedTournamentIds.has(doc.id);
+            const isFull = joinedCount >= maxSlots;
+            const formatBadge = t.format || t.type || "Solo";
+            const bannerImg = t.bannerUrl || t.imageUrl || "";
+
+            let actionBtn = "";
+            if (status === "ended") {
+              actionBtn = `<button onclick="showMatchResult('${doc.id}')" style="background:#4c1d95; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">RESULT 🏆</button>`;
+            } else if (isJoined) {
+              actionBtn = `<button onclick="viewTournamentDetails('${doc.id}')" style="background:#16a34a; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">VIEW 👁️</button>`;
+            } else if (isFull) {
+              actionBtn = `<button disabled style="background:#000; color:#fbbf24; border:1px solid #444; padding:10px 14px; border-radius:8px; font-weight:bold; font-size:12px;">🪙 ${fee} MATCH FULL ›</button>`;
+            } else {
+              actionBtn = `<button onclick="joinTournament('${doc.id}', '${safeTitle}', ${fee})" style="background:#10b981; color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">${fee > 0 ? "₹" + fee + " JOIN ›" : "FREE JOIN ›"}</button>`;
+            }
+
+            html += `
+              <div style="background:#140e24; border:1px solid #3b2d6b; border-radius:14px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                ${bannerImg ? `<img src="${bannerImg}" style="width:100%; height:150px; object-fit:cover; display:block;" />` : `<div style="width:100%; height:90px; background:linear-gradient(135deg,#4c1d95,#be185d); display:flex; align-items:center; justify-content:center; font-size:28px;">🏆</div>`}
+
+                <div style="padding:12px;">
+                  <!-- Badges Row -->
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+                    <span style="background:#f87171; color:#fff; font-size:11px; font-weight:bold; padding:3px 10px; border-radius:6px;">${formatBadge}</span>
+                    <span style="background:#10b981; color:#fff; font-size:11px; font-weight:600; padding:3px 10px; border-radius:6px; flex:1; text-align:center;">Fast Withdrawal</span>
+                  </div>
+
+                  <!-- Title -->
+                  <h4 style="margin:0 0 10px; color:#fff; font-size:15px;">${t.title || "Tournament"}</h4>
+
+                  <!-- 3-Column Stats (Time | Prize Pool | Per Kill) -->
+                  <div style="display:grid; grid-template-columns:1fr 1fr 1fr; border-top:1px solid #2e1a5e; border-bottom:1px solid #2e1a5e; padding:10px 0; text-align:center; margin-bottom:12px;">
+                    <div>
+                      <div style="font-size:11px; color:#f87171; font-weight:bold;">TIME</div>
+                      <div style="font-size:12px; color:#e2e8f0; margin-top:2px;">${matchTime}</div>
+                    </div>
+                    <div style="border-left:1px solid #2e1a5e; border-right:1px solid #2e1a5e;">
+                      <div style="font-size:11px; color:#34d399; font-weight:bold;">PRIZE POOL</div>
+                      <div style="font-size:14px; color:#34d399; font-weight:bold; margin-top:2px;">₹${prize}</div>
+                    </div>
+                    <div>
+                      <div style="font-size:11px; color:#38bdf8; font-weight:bold;">PER KILL</div>
+                      <div style="font-size:14px; color:#38bdf8; font-weight:bold; margin-top:2px;">₹${perKill}</div>
+                    </div>
+                  </div>
+
+                  <!-- Slots Progress Bar & Action Button -->
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="flex:1;">
+                      <div style="font-size:12px; color:#cbd5e1; margin-bottom:4px; font-weight:bold;">${joinedCount}/${maxSlots}</div>
+                      <div style="width:100%; height:6px; background:#2e1a5e; border-radius:999px; overflow:hidden;">
+                        <div style="width:${percent}%; height:100%; background:#a855f7;"></div>
+                      </div>
+                    </div>
+                    ${actionBtn}
+                  </div>
+                </div>
+              </div>
+            `;
+          });
+
+          listEl.innerHTML = count === 0
+            ? `<p class="muted" style="text-align:center; padding:24px;">Is tab mein abhi koi ${selectedGame === "ALL" ? "" : selectedGame + " "}match nahi hai.</p>`
+            : html;
+        });
+    });
+}
 function loadTournaments() {
   if (unsubscribeTournaments) unsubscribeTournaments();
   if (!currentUser) return;
