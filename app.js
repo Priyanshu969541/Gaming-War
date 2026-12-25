@@ -670,10 +670,18 @@ async function submitWithdrawRequest() {
 
     await db.runTransaction(async (transaction) => {
       const userDoc = await transaction.get(userRef);
-      const bal = userDoc.exists ? Number(userDoc.data().balance || 0) : 0;
-      if (bal < amount) throw new Error(`Aapke wallet mein sirf ₹${bal} hain!`);
+      const d = userDoc.exists ? userDoc.data() : {};
+      const winBal = Number(d.winningBalance || 0);
+      const totalBal = Number(d.balance || 0);
 
-      transaction.set(userRef, { balance: bal - amount }, { merge: true });
+      if (winBal < amount) throw new Error(`Sirf Winning balance withdraw ho sakta hai! Aapka Winning balance ₹${winBal} hai.`);
+
+      transaction.set(userRef, {
+        winningBalance: winBal - amount,
+        balance: Math.max(0, totalBal - amount),
+        totalPayouts: firebase.firestore.FieldValue.increment(amount)
+      }, { merge: true });
+
       transaction.set(withdrawRef, {
         userId: currentUser.uid,
         userEmail: currentUser.email || "",
@@ -686,11 +694,12 @@ async function submitWithdrawRequest() {
 
     document.getElementById("withdrawAmount").value = "";
     document.getElementById("withdrawUpi").value = "";
-    alert(`₹${amount} ki withdrawal request submit ho gayi! 24 ghante mein UPI par mil jayenge.`);
+    alert(`₹${amount} ki withdrawal request submit ho gayi! 12 ghante ke andar UPI par mil jayenge.`);
   } catch (err) {
     alert("Withdrawal Error: " + err.message);
   }
 }
+
 // ==========================================
 // 10. YOUTUBE LIVE STREAM BUTTON
 // ==========================================
