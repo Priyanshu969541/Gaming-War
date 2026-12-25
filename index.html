@@ -307,6 +307,32 @@
       </div>
     </section>
 
+    <!-- 6. Game Tournaments Page (ONGOING / UPCOMING / RESULTS) -->
+    <section id="game-tournaments-section" class="section" style="display:none; padding-bottom:80px;">
+      <!-- Top Bar -->
+      <div style="display:flex; align-items:center; justify-content:space-between; background:#090612; padding:12px 14px; border-bottom:1px solid #2e1a5e;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
+          <h3 id="gt-page-title" style="margin:0; color:#fff; font-size:18px;">Tournaments</h3>
+        </div>
+        <div onclick="showSection('wallet')" style="background:#1e1b4b; border:1px solid #6d28d9; padding:5px 12px; border-radius:999px; color:#fff; font-size:13px; font-weight:bold; cursor:pointer;">
+          🪙 <span id="gt-header-balance">0.0</span>
+        </div>
+      </div>
+
+      <!-- 3 Tabs: ONGOING / UPCOMING / RESULTS -->
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; background:#0f0a1f; border-bottom:1px solid #2e1a5e;">
+        <button id="gt-tab-ongoing" onclick="switchGameTab('ongoing')" style="background:none; border:none; color:#94a3b8; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid transparent;">ONGOING</button>
+        <button id="gt-tab-upcoming" onclick="switchGameTab('upcoming')" style="background:none; border:none; color:#fff; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid #a855f7;">UPCOMING</button>
+        <button id="gt-tab-results" onclick="switchGameTab('results')" style="background:none; border:none; color:#94a3b8; padding:12px 0; font-weight:bold; font-size:13px; cursor:pointer; border-bottom:3px solid transparent;">RESULTS</button>
+      </div>
+
+      <!-- Match Cards Container -->
+      <div id="gt-matches-list" style="padding:14px; display:flex; flex-direction:column; gap:14px;">
+        <p class="muted" style="text-align:center;">Loading matches...</p>
+      </div>
+    </section>
+
   </main>
 
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
@@ -320,6 +346,6 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-  <script src="app.js?v=29"></script>
+  <script src="app.js?v=30"></script>
 </body>
 </html>
