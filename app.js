@@ -223,19 +223,14 @@ function loadDynamicGames() {
   }, () => {});
 }
 
-function loadUserProfile(uid) {
-  db.collection("users").doc(uid).onSnapshot((doc) => {
-    if (doc.exists) {
-      const data = doc.data();
-      currentBalance = data.balance || 0;
-      document.getElementById("header-balance").innerText = currentBalance;
-      document.getElementById("wallet-balance").innerText = currentBalance;
-      document.getElementById("profile-name").innerText = data.name || "Player";
-      document.getElementById("profile-email").innerText = data.email || currentUser.email;
-      const homeName = document.getElementById("home-user-name");
-      if (homeName) homeName.innerText = data.name || "Player";
-      const drawerName = document.getElementById("drawer-name");
-      if (drawerName) drawerName.innerText = data.name || "Player";
+function toggleWalletPanel(panelId) {
+  ["add-coins-panel", "withdraw-panel", "tx-panel"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const isOpening = el.style.display !== "block";
+    el.style.display = id === panelId ? (isOpening ? "block" : "none") : "none";
+    if (id === panelId && isOpening) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
 }
