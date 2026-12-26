@@ -74,6 +74,9 @@ function loginUser() {
   if (!email || !password) return alert("Email aur password dono daalein!");
 
   auth.signInWithEmailAndPassword(email, password)
+    .then(() => {
+      localStorage.setItem("gw_logged_in", "1");
+    })
     .catch((err) => alert("Login Error: " + err.message));
 }
 
@@ -98,6 +101,7 @@ function signupUser() {
     .then((cred) => {
       const newUserUid = cred.user.uid;
       const welcomeBonus = refUid ? 10 : 0;
+      localStorage.setItem("gw_logged_in", "1");
 
       return db.collection("users").doc(newUserUid).set({
         firstName: firstName,
@@ -273,6 +277,7 @@ function changeUserPassword() {
 }
 
 function logoutUser() {
+  localStorage.removeItem("gw_logged_in");
   auth.signOut();
 }
 
@@ -280,7 +285,6 @@ function logoutUser() {
 // 3. AUTH STATE & BRANDING / GAMES / BANNERS
 // ==========================================
 auth.onAuthStateChanged((user) => {
-  currentUser = user;
   const authSection = document.getElementById("auth-section");
   const bottomNav = document.getElementById("bottom-nav");
 
@@ -289,6 +293,8 @@ auth.onAuthStateChanged((user) => {
   loadDynamicGames();
 
   if (user) {
+    currentUser = user;
+    localStorage.setItem("gw_logged_in", "1");
     if (authSection) authSection.style.display = "none";
     if (bottomNav) bottomNav.style.display = "flex";
     showSection("home");
@@ -296,11 +302,25 @@ auth.onAuthStateChanged((user) => {
     loadTournaments();
     loadTransactions(user.uid);
   } else {
-    if (authSection) authSection.style.display = "block";
-    if (bottomNav) bottomNav.style.display = "none";
-    document.querySelectorAll(".section").forEach((s) => {
-      if (s.id !== "auth-section") s.style.display = "none";
-    });
+    currentUser = null;
+    if (localStorage.getItem("gw_logged_in") === "1") {
+      // APK WebView loading ke dauran 1.5 sec wait karein
+      setTimeout(() => {
+        if (!auth.currentUser && authSection) {
+          authSection.style.display = "block";
+          if (bottomNav) bottomNav.style.display = "none";
+          document.querySelectorAll(".section").forEach((s) => {
+            if (s.id !== "auth-section") s.style.display = "none";
+          });
+        }
+      }, 1500);
+    } else {
+      if (authSection) authSection.style.display = "block";
+      if (bottomNav) bottomNav.style.display = "none";
+      document.querySelectorAll(".section").forEach((s) => {
+        if (s.id !== "auth-section") s.style.display = "none";
+      });
+    }
   }
 });
 
@@ -445,10 +465,15 @@ function loadGamePageMatches() {
             const t = doc.data();
 
             if (selectedGame !== "ALL") {
-              if (selectedGame.toUpperCase() === "TDM") {
-                if ((t.type || "").toUpperCase() !== "TDM") return;
+              const sel = selectedGame.toString().toLowerCase().trim();
+              const tGame = (t.game || "").toString().toLowerCase().trim();
+              const tType = (t.type || "").toString().toLowerCase().trim();
+              const tTitle = (t.title || "").toString().toLowerCase().trim();
+
+              if (sel.includes("tdm")) {
+                if (tType !== "tdm" && !tTitle.includes("tdm")) return;
               } else {
-                if (t.game !== selectedGame) return;
+                if (tGame !== sel && !tTitle.includes(sel)) return;
               }
             }
 
@@ -564,10 +589,15 @@ function loadTournaments() {
             if ((t.status || "upcoming").toString().toLowerCase().trim() === "ended") return;
 
             if (selectedGame !== "ALL") {
-              if (selectedGame.toUpperCase() === "TDM") {
-                if ((t.type || "").toUpperCase() !== "TDM") return;
+              const sel = selectedGame.toString().toLowerCase().trim();
+              const tGame = (t.game || "").toString().toLowerCase().trim();
+              const tType = (t.type || "").toString().toLowerCase().trim();
+              const tTitle = (t.title || "").toString().toLowerCase().trim();
+
+              if (sel.includes("tdm")) {
+                if (tType !== "tdm" && !tTitle.includes("tdm")) return;
               } else {
-                if (t.game !== selectedGame) return;
+                if (tGame !== sel && !tTitle.includes(sel)) return;
               }
             }
 
