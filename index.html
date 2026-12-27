@@ -84,9 +84,10 @@
             </div>
 
             <!-- LOGIN FORM -->
+            <!-- LOGIN FORM -->
             <form id="gwLoginForm" class="gw-hidden" onsubmit="event.preventDefault(); if(typeof loginUser === 'function') loginUser();">
               <div class="gw-field">
-                <input type="tel" id="login-mobile" placeholder="10-Digit Mobile Number" maxlength="10" required />
+                <input type="email" id="login-email" placeholder="Email Address (Gmail)" required />
               </div>
               <div class="gw-field gw-pass-wrap">
                 <input type="password" id="login-password" placeholder="Password" required />
@@ -94,6 +95,7 @@
               </div>
               <button type="submit" class="gw-submit-btn">Login Now</button>
             </form>
+            
 
             <!-- SIGN UP FORM (Sirf Full Name, no Last Name) -->
             <form id="gwSignupForm" onsubmit="event.preventDefault(); if(typeof signupUser === 'function') signupUser();">
