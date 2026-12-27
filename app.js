@@ -69,20 +69,46 @@ function switchAuthTab(tab) {
 }
 
 function loginUser() {
-  const mobile = document.getElementById("login-mobile").value.trim();
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach((sec) => {
+    sec.style.display = "none";
+  });
+  const target = document.getElementById(sectionId + "-section");
+  if (target) target.style.display = "block";
+}
+
+function switchAuthTab(tab) {
+  const loginBox = document.getElementById("login-form-box");
+  const signupBox = document.getElementById("signup-form-box");
+  const loginTab = document.getElementById("auth-tab-login");
+  const signupTab = document.getElementById("auth-tab-signup");
+
+  if (loginBox) loginBox.style.display = tab === "login" ? "block" : "none";
+  if (signupBox) signupBox.style.display = tab === "signup" ? "block" : "none";
+  if (loginTab) {
+    loginTab.style.background = tab === "login" ? "#7c3aed" : "#1e1b4b";
+    loginTab.style.color = tab === "login" ? "#fff" : "#94a3b8";
+  }
+  if (signupTab) {
+    signupTab.style.background = tab === "signup" ? "#7c3aed" : "#1e1b4b";
+    signupTab.style.color = tab === "signup" ? "#fff" : "#94a3b8";
+  }
+}
+
+function loginUser() {
+  const email = document.getElementById("login-email").value.trim();
   const password = document.getElementById("login-password").value;
-  if (!/^\d{10}$/.test(mobile) || !password) {
-    return alert("Sahi 10-digit mobile number aur password daalein!");
+  if (!email || !password) {
+    return alert("Email aur password dono daalein!");
   }
 
-  const phoneEmail = mobile + "@gamingwar.app";
-
-  auth.signInWithEmailAndPassword(phoneEmail, password)
+  auth.signInWithEmailAndPassword(email, password)
     .then(() => {
       localStorage.setItem("gw_logged_in", "1");
     })
     .catch((err) => alert("Login Error: " + err.message));
 }
+
 function signupUser() {
   const firstName = document.getElementById("signup-first-name").value.trim();
   const lastNameEl = document.getElementById("signup-last-name");
@@ -94,6 +120,7 @@ function signupUser() {
   const genderEl = document.querySelector('input[name="signup-gender"]:checked');
   const gender = genderEl ? genderEl.value : "Male";
   const password = document.getElementById("signup-password").value;
+  
 
   if (!firstName || !username || !email || !mobile || !/^\d{10}$/.test(mobile) || !password) {
     return alert("Please saari required details aur 10-digit mobile number sahi se bharein.");
