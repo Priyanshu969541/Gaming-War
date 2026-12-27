@@ -492,5 +492,45 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
   <script src="app.js?v=35"></script>
+  <div id="videoSplash" style="position:fixed;inset:0;width:100%;height:100%;background:#000;z-index:99999;display:flex;justify-content:center;align-items:center;transition:opacity 0.45s ease;">
+  <video id="introVideo" autoplay muted playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;">
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+
+  <button id="unmuteBtn" onclick="toggleSound()" style="position:absolute;bottom:28px;left:20px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,0.35);background:rgba(0,0,0,0.55);color:#fff;font-size:12px;font-weight:700;cursor:pointer;z-index:100000;">🔊 Sound On</button>
+
+  <button onclick="closeSplash()" style="position:absolute;top:20px;right:20px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,0.35);background:rgba(0,0,0,0.55);color:#fff;font-size:12px;font-weight:700;cursor:pointer;z-index:100000;">Skip ›</button>
+  </div>
+  
+  <script>
+  const splash = document.getElementById('videoSplash');
+  const introVideo = document.getElementById('introVideo');
+  const unmuteBtn = document.getElementById('unmuteBtn');
+
+  function closeSplash() {
+    if (!splash || splash.style.display === 'none') return;
+    splash.style.opacity = '0';
+    setTimeout(() => {
+      splash.style.display = 'none';
+      if (introVideo) introVideo.pause();
+    }, 450);
+  }
+
+  function toggleSound() {
+    if (!introVideo) return;
+    introVideo.muted = !introVideo.muted;
+    unmuteBtn.textContent = introVideo.muted ? '🔊 Sound On' : '🔇 Mute';
+  }
+
+  if (introVideo) {
+    introVideo.play().catch(() => {});
+    introVideo.addEventListener('ended', closeSplash);
+    introVideo.addEventListener('error', closeSplash);
+  }
+
+  setTimeout(closeSplash, 6000);
+  </script>
+  
 </body>
+  
 </html>
