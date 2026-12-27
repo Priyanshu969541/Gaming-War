@@ -69,20 +69,24 @@ function switchAuthTab(tab) {
 }
 
 function loginUser() {
-  const email = document.getElementById("login-email").value.trim();
+  const mobile = document.getElementById("login-mobile").value.trim();
   const password = document.getElementById("login-password").value;
-  if (!email || !password) return alert("Email aur password dono daalein!");
+  if (!/^\d{10}$/.test(mobile) || !password) {
+    return alert("Sahi 10-digit mobile number aur password daalein!");
+  }
 
-  auth.signInWithEmailAndPassword(email, password)
+  const phoneEmail = mobile + "@gamingwar.app";
+
+  auth.signInWithEmailAndPassword(phoneEmail, password)
     .then(() => {
       localStorage.setItem("gw_logged_in", "1");
     })
     .catch((err) => alert("Login Error: " + err.message));
 }
-
 function signupUser() {
   const firstName = document.getElementById("signup-first-name").value.trim();
-  const lastName = document.getElementById("signup-last-name").value.trim();
+  const lastNameEl = document.getElementById("signup-last-name");
+  const lastName = lastNameEl ? lastNameEl.value.trim() : "";
   const username = document.getElementById("signup-username").value.trim();
   const email = document.getElementById("signup-email").value.trim();
   const mobile = document.getElementById("signup-mobile").value.trim();
