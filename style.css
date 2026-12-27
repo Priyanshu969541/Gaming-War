@@ -447,3 +447,287 @@ input {
 }
 .bottom-nav button span { font-size: 1.15rem; }
 .bottom-nav button.active { color: #e879f9; }
+
+/* =========================================
+   GAMING WAR - ANIME NEON LOGIN / SIGN UP
+   ========================================= */
+
+.gw-auth-screen {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 14px;
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 45%),
+    radial-gradient(circle at bottom right, rgba(239, 68, 68, 0.2), transparent 45%),
+    #04070f;
+  overflow: hidden;
+  color: #f8fafc;
+}
+
+/* Animated Cyber Grid Background */
+.gw-cyber-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+  background-size: 38px 38px;
+  animation: gwGridMove 10s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes gwGridMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 38px; }
+}
+
+/* Floating Sparks Canvas */
+#gwSparksCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Side Neon Light Rails + Traveling Streaks */
+.gw-side-rail {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.gw-side-rail.left {
+  left: 6px;
+  background: rgba(56, 189, 248, 0.25);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+}
+.gw-side-rail.right {
+  right: 6px;
+  background: rgba(239, 68, 68, 0.25);
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.7);
+}
+.gw-side-rail::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 120px;
+  animation: gwStreak 2.4s linear infinite;
+}
+.gw-side-rail.left::after {
+  background: linear-gradient(180deg, transparent, #38bdf8, #ffffff, transparent);
+}
+.gw-side-rail.right::after {
+  background: linear-gradient(180deg, transparent, #ef4444, #a855f7, transparent);
+  animation-delay: 1.2s;
+}
+@keyframes gwStreak {
+  0% { top: -120px; }
+  100% { top: 100%; }
+}
+
+/* Rotating Neon Border Beam Wrapper */
+.gw-card-glow-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5px;
+  border-radius: 22px;
+  overflow: hidden;
+  z-index: 3;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.78);
+}
+.gw-card-glow-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  background: conic-gradient(
+    from 0deg,
+    #38bdf8,
+    #ffffff,
+    #a855f7,
+    #ef4444,
+    #38bdf8
+  );
+  animation: gwSpinBorder 3.8s linear infinite;
+  z-index: 0;
+}
+@keyframes gwSpinBorder {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Anime-Cyberpunk Corner Brackets */
+.gw-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  z-index: 5;
+  pointer-events: none;
+  animation: gwCornerPulse 2s ease-in-out infinite alternate;
+}
+.gw-corner.tl { top: 0; left: 0; border-top: 3px solid #38bdf8; border-left: 3px solid #38bdf8; border-top-left-radius: 18px; }
+.gw-corner.tr { top: 0; right: 0; border-top: 3px solid #ef4444; border-right: 3px solid #ef4444; border-top-right-radius: 18px; }
+.gw-corner.bl { bottom: 0; left: 0; border-bottom: 3px solid #a855f7; border-left: 3px solid #a855f7; border-bottom-left-radius: 18px; }
+.gw-corner.br { bottom: 0; right: 0; border-bottom: 3px solid #38bdf8; border-right: 3px solid #38bdf8; border-bottom-right-radius: 18px; }
+@keyframes gwCornerPulse {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; filter: drop-shadow(0 0 6px #38bdf8); }
+}
+
+/* Inner Glass Card */
+.gw-login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 24px 18px;
+  border-radius: 20px;
+  background: rgba(11, 16, 30, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gw-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+.gw-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+.gw-header h2 {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #38bdf8, #ffffff, #ef4444);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.gw-subtitle {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+/* Tabs */
+.gw-tab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.gw-tab-btn {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #cbd5e1;
+  background: #172036;
+  transition: all 0.2s ease;
+}
+.gw-tab-btn.active {
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb, #a855f7);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.45);
+}
+
+/* Inputs */
+.gw-field { margin-bottom: 11px; }
+.gw-login-card input[type="text"],
+.gw-login-card input[type="email"],
+.gw-login-card input[type="tel"],
+.gw-login-card input[type="date"],
+.gw-login-card input[type="password"] {
+  width: 100%;
+  padding: 12px 13px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  background: rgba(7, 13, 25, 0.92);
+  color: #f8fafc;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.gw-login-card input::placeholder { color: #64748b; }
+.gw-login-card input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+}
+.gw-login-card input[type="date"] { color-scheme: dark; }
+
+/* Gender Radio */
+.gw-gender-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 4px 0 13px;
+  font-size: 13.5px;
+  color: #e2e8f0;
+}
+.gw-gender-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.gw-gender-row input[type="radio"] {
+  accent-color: #38bdf8;
+  width: 16px;
+  height: 16px;
+}
+
+/* Password Toggle */
+.gw-pass-wrap { position: relative; }
+.gw-pass-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Submit Button */
+.gw-submit-btn {
+  width: 100%;
+  padding: 13px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #38bdf8 50%, #ef4444 100%);
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+  transition: transform 0.12s ease;
+}
+.gw-submit-btn:active { transform: scale(0.97); }
+.gw-hidden { display: none; }
