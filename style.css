@@ -731,3 +731,23 @@ input {
 }
 .gw-submit-btn:active { transform: scale(0.97); }
 .gw-hidden { display: none; }
+
+/* Forgot Password Link */
+.gw-forgot-wrap {
+  text-align: right;
+  margin: 6px 0 12px;
+}
+
+.gw-forgot-link {
+  color: #a78bfa;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.gw-forgot-link:hover {
+  color: #c4b5fd;
+  text-decoration: underline;
+}
