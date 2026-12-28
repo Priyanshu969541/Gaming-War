@@ -81,6 +81,24 @@ function loginUser() {
     })
     .catch((err) => alert("Login Error: " + err.message));
 }
+function forgotPassword() {
+  const emailInput = document.getElementById("login-email");
+  let email = emailInput ? emailInput.value.trim() : "";
+
+  if (!email) {
+    email = prompt("Apna registered Gmail address daalein:");
+    if (!email) return;
+    email = email.trim();
+  }
+
+  auth.sendPasswordResetEmail(email)
+    .then(() => {
+      alert("Password reset link aapke Gmail par bhej diya gaya hai! (Inbox aur Spam folder check karein)");
+    })
+    .catch((err) => {
+      alert("Error: " + err.message);
+    });
+}
 
 function signupUser() {
   const firstName = document.getElementById("signup-first-name").value.trim();
