@@ -82,21 +82,23 @@
               <button type="button" class="gw-tab-btn" id="gwTabLogin" onclick="gwSwitchTab('login')">Login</button>
               <button type="button" class="gw-tab-btn active" id="gwTabSignup" onclick="gwSwitchTab('signup')">Sign Up</button>
             </div>
-
-            <!-- LOGIN FORM -->
-            <!-- LOGIN FORM -->
-            <form id="gwLoginForm" class="gw-hidden" onsubmit="event.preventDefault(); if(typeof loginUser === 'function') loginUser();">
-              <div class="gw-field">
-                <input type="email" id="login-email" placeholder="Email Address (Gmail)" required />
-              </div>
-              <div class="gw-field gw-pass-wrap">
-                <input type="password" id="login-password" placeholder="Password" required />
-                <button type="button" class="gw-pass-toggle" onclick="gwTogglePass('login-password', this)">Show</button>
-              </div>
-              <button type="submit" class="gw-submit-btn">Login Now</button>
-            </form>
+<!-- LOGIN FORM -->
+<form id="gwLoginForm" class="gw-hidden" onsubmit="event.preventDefault(); if(typeof loginUser === 'function') loginUser();">
+  <div class="gw-field">
+    <input type="email" id="login-email" placeholder="Email Address (Gmail)" required />
+  </div>
+  <div class="gw-field gw-pass-wrap">
+    <input type="password" id="login-password" placeholder="Password" required />
+    <button type="button" class="gw-pass-toggle" onclick="gwTogglePass('login-password', this)">Show</button>
+  </div>
+  <div class="gw-forgot-wrap">
+    <a href="javascript:void(0)" class="gw-forgot-link" onclick="if(typeof forgotPassword === 'function') forgotPassword();">
+      Forgot Password?
+    </a>
+  </div>
+  <button type="submit" class="gw-submit-btn">Login Now</button>
+</form>
             
-
             <!-- SIGN UP FORM (Sirf Full Name, no Last Name) -->
             <form id="gwSignupForm" onsubmit="event.preventDefault(); if(typeof signupUser === 'function') signupUser();">
               <div class="gw-field">
