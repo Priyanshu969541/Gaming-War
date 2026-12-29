@@ -121,7 +121,6 @@ function signupUser() {
   auth.createUserWithEmailAndPassword(email, password)
     .then((cred) => {
       const newUserUid = cred.user.uid;
-      const welcomeBonus = refUid ? 10 : 0;
       localStorage.setItem("gw_logged_in", "1");
 
       return db.collection("users").doc(newUserUid).set({
@@ -134,35 +133,15 @@ function signupUser() {
         dob: dob,
         gender: gender,
         photoURL: "",
-        balance: welcomeBonus,
+        balance: 0,
         winningBalance: 0,
         totalWinnings: 0,
         totalPayouts: 0,
         referredBy: refUid,
+        referralPaid: false,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       }).then(() => {
-        if (refUid && refUid !== newUserUid) {
-          db.collection("users").doc(refUid).update({
-            balance: firebase.firestore.FieldValue.increment(20)
-          }).catch(() => {});
-
-          db.collection("transactions").add({
-            userId: refUid,
-            type: "credit",
-            amount: 20,
-            note: "Referral Bonus (" + username + " joined)",
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          }).catch(() => {});
-
-          if (welcomeBonus > 0) {
-            db.collection("transactions").add({
-              userId: newUserUid,
-              type: "credit",
-              amount: welcomeBonus,
-              note: "Welcome Referral Bonus",
-              createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            }).catch(() => {});
-          }
+        if (refUid) {
           localStorage.removeItem("gw_referred_by");
         }
       });
