@@ -512,7 +512,64 @@
         </div>
       </div>
     </section>
+    <!-- 10. Refer & Earn Section -->
+    <section id="refer-section" class="section" style="display:none; padding:12px 0 85px;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+        <button onclick="showSection('home')" style="background:none; border:none; color:#fff; font-size:22px; cursor:pointer;">←</button>
+        <h3 style="margin:0; color:#fff; font-size:18px;">Refer &amp; Earn</h3>
+      </div>
 
+      <div class="refer-glow-wrap">
+        <div class="refer-card">
+          <div class="refer-pill">⚡ Unlimited Referral Bonus</div>
+          <div class="refer-hero-icon">🎁</div>
+          <h2 class="refer-title">Refer &amp; Earn</h2>
+          <p class="refer-desc">
+            Apne doston ko invite karein! Jab dost apna <strong>pehla deposit</strong> karega, tab aap dono ke wallet mein bonus turant aa jayega.
+          </p>
+
+          <div class="refer-reward-grid">
+            <div class="reward-box">
+              <span class="reward-tag">Aapko Milega</span>
+              <strong class="reward-amt">₹10</strong>
+              <span class="reward-sub">Per Friend</span>
+            </div>
+            <div class="reward-box friend">
+              <span class="reward-tag">Dost Ko Milega</span>
+              <strong class="reward-amt">₹10</strong>
+              <span class="reward-sub">First Deposit Par</span>
+            </div>
+          </div>
+
+          <div class="refer-link-label">Aapka Referral Link</div>
+          <div class="refer-link-box">
+            <input type="text" id="my-ref-link-input" value="Loading..." readonly />
+            <button class="refer-copy-btn" id="referCopyBtn" onclick="copyReferralLink()">COPY</button>
+          </div>
+
+          <button class="refer-share-btn" onclick="shareReferralWhatsApp()">
+            📲 WhatsApp Par Invite Karein
+          </button>
+
+          <div class="refer-steps">
+            <h4>Kaise Kaam Karta Hai?</h4>
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>Apna referral link copy karein ya seedha <strong>WhatsApp</strong> par dost ko bhejein.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>Aapka dost us link se <strong>Gaming War</strong> par naya account banayega.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>Jaise hi dost apna <strong>pehla deposit (rupay add)</strong> karega, dono ko <strong>₹10–₹10</strong> mil jayega!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
   </main>
 
   <nav id="bottom-nav" class="bottom-nav" style="display:none;">
