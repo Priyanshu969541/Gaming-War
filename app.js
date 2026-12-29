@@ -914,7 +914,6 @@ function loadTransactions(uid) {
       });
     }, () => {});
 }
-
 // ==========================================
 // 6. REFERRAL LINK & DRAWER
 // ==========================================
@@ -963,6 +962,12 @@ function shareReferralWhatsApp() {
   const msg = "Gaming War par mere link se join karo! Pehle deposit par hum dono ko ₹10-₹10 bonus milega 🔥 " + refLink;
   window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
+
+function toggleDrawer() {
+  document.getElementById("side-drawer").classList.toggle("open");
+  document.getElementById("drawer-overlay").classList.toggle("open");
+}
+
 // ==========================================
 // 7. TOURNAMENT HISTORY, PUBLIC MATCH RESULTS & LEADERBOARD
 // ==========================================
