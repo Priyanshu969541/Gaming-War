@@ -918,15 +918,34 @@ function loadTransactions(uid) {
 // ==========================================
 // 6. REFERRAL LINK & DRAWER
 // ==========================================
+function openReferPage() {
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  showSection("refer");
+  const refInput = document.getElementById("my-ref-link-input");
+  if (refInput) {
+    refInput.value = "https://priyanshu969541.github.io/Gaming-War/?ref=" + currentUser.uid;
+  }
+}
+
 function copyReferralLink() {
   if (!currentUser) {
     alert("Pehle login karein!");
     return;
   }
   const refLink = "https://priyanshu969541.github.io/Gaming-War/?ref=" + currentUser.uid;
+  const btn = document.getElementById("referCopyBtn");
+
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(refLink).then(() => {
-      alert("Referral Link Copy Ho Gaya! 🎉\n\n" + refLink);
+      if (btn) {
+        btn.textContent = "COPIED ✔";
+        setTimeout(() => (btn.textContent = "COPY"), 1800);
+      } else {
+        alert("Referral Link Copy Ho Gaya! 🎉\n\n" + refLink);
+      }
     }).catch(() => {
       prompt("Apna Referral Link copy karein:", refLink);
     });
@@ -935,11 +954,15 @@ function copyReferralLink() {
   }
 }
 
-function toggleDrawer() {
-  document.getElementById("side-drawer").classList.toggle("open");
-  document.getElementById("drawer-overlay").classList.toggle("open");
+function shareReferralWhatsApp() {
+  if (!currentUser) {
+    alert("Pehle login karein!");
+    return;
+  }
+  const refLink = "https://priyanshu969541.github.io/Gaming-War/?ref=" + currentUser.uid;
+  const msg = "Gaming War par mere link se join karo! Pehle deposit par hum dono ko ₹10-₹10 bonus milega 🔥 " + refLink;
+  window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
 }
-
 // ==========================================
 // 7. TOURNAMENT HISTORY, PUBLIC MATCH RESULTS & LEADERBOARD
 // ==========================================
